@@ -9,7 +9,7 @@
  *    `public/assets/books/...` and set `coverImage` on each book below.
  * 3. MUSIC: Add an authorized `.mp3` path (`audioSrc`) or official Spotify /
  *    YouTube embed URL (`embedUrl`) inside `MUSIC_PLAYLIST`.
- * 4. SECRET MESSAGES: Paste your Formspree form URL inside
+ * 4. SECRET MESSAGES: https://formspree.io/f/xrpkbbwk
  *    `SECRET_MESSAGE_CONFIG.formspreeEndpoint` so visitor letters arrive in
  *    your inbox on GitHub Pages.
  * =============================================================================
