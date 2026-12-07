@@ -936,7 +936,7 @@ export const SECRET_MESSAGE_CONFIG = {
    * Replace 'YOUR_FORMSPREE_ID' with your real Formspree form endpoint
    * (e.g. 'https://formspree.io/f/xabcdefg') so secret letters actually deliver!
    */
-  formspreeEndpoint: 'https://formspree.io/f/YOUR_FORMSPREE_ID',
+  formspreeEndpoint: 'https://formspree.io/f/xrpkbbwk',
 };
 
 export const AUTHOR_HIDDEN_NOTES = {
