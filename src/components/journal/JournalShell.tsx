@@ -1,0 +1,702 @@
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { Github, Volume2, VolumeX, RotateCcw, Bookmark } from 'lucide-react';
+import {
+  JOURNAL_CHAPTERS,
+  PROFILE,
+  type JournalChapterId,
+} from '../../data/journalData';
+import { journalAudio } from '../../audio/journalAudio';
+import { SparkleCursorTrail } from './SparkleCursorTrail';
+import { FloatingRibbonNav } from './FloatingRibbonNav';
+import { StoryWindow } from './StoryWindow';
+import { JournalClosingCover } from './JournalClosingCover';
+import { RoamingSignatureButterfly } from './RoamingSignatureButterfly';
+import { CinematicTransitionStage } from './transitions/CinematicTransitionStage';
+import {
+  resolveChapterTransition,
+  type ActiveTransitionPlan,
+} from './transitions/transitionTypes';
+import { TableOfContentsPage } from './pages/TableOfContentsPage';
+import { HomePage } from './pages/HomePage';
+import { AboutPage } from './pages/AboutPage';
+import { ProjectsPage } from './pages/ProjectsPage';
+import { HobbiesPage } from './pages/HobbiesPage';
+import { OceanGamePage } from './pages/OceanGamePage';
+import { SecretMessagePage } from './pages/SecretMessagePage';
+
+const VISITED_STORAGE_KEY = 'naila_journal_visited_chapters_v1';
+const EXPLORABLE_CHAPTER_IDS: JournalChapterId[] = [
+  'home',
+  'about',
+  'projects',
+  'hobbies',
+  'ocean-game',
+  'secret-message',
+];
+
+function loadVisitedChapters(): JournalChapterId[] {
+  try {
+    const raw = window.localStorage.getItem(VISITED_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter((id): id is JournalChapterId =>
+      EXPLORABLE_CHAPTER_IDS.includes(id as JournalChapterId)
+    );
+  } catch {
+    return [];
+  }
+}
+
+interface JournalShellProps {
+  isMuted: boolean;
+  onToggleMute: () => void;
+  onReplayIntro: () => void;
+}
+
+const CHAPTER_ATMOSPHERE: Record<
+  JournalChapterId,
+  { deskWash: string; spreadGlow: string; folioLabel: string }
+> = {
+  toc: {
+    deskWash: 'from-[#f6e4ea] via-[#ebd0da] to-[#dfc1cd]',
+    spreadGlow: 'rgba(218, 132, 166, 0.14)',
+    folioLabel: 'Frontispiece · Folio I',
+  },
+  home: {
+    deskWash: 'from-[#f8e7e4] via-[#eed5d7] to-[#e4c6cb]',
+    spreadGlow: 'rgba(240, 188, 120, 0.16)',
+    folioLabel: 'Chapter 01 · Folio II',
+  },
+  about: {
+    deskWash: 'from-[#f5e3e7] via-[#e9cdd6] to-[#dfc0ca]',
+    spreadGlow: 'rgba(210, 148, 174, 0.15)',
+    folioLabel: 'Chapter 02 · Folio III',
+  },
+  projects: {
+    deskWash: 'from-[#f4e6de] via-[#ead3c9] to-[#dec2ba]',
+    spreadGlow: 'rgba(196, 146, 92, 0.14)',
+    folioLabel: 'Chapter 03 · Folio IV',
+  },
+  hobbies: {
+    deskWash: 'from-[#f1e1eb] via-[#e4cddc] to-[#d9bfd0]',
+    spreadGlow: 'rgba(168, 128, 192, 0.15)',
+    folioLabel: 'Chapter 04 · Folio V',
+  },
+  'ocean-game': {
+    deskWash: 'from-[#e8e3f0] via-[#dcd5e9] to-[#cfc8e0]',
+    spreadGlow: 'rgba(104, 152, 206, 0.16)',
+    folioLabel: 'Chapter 05 · Folio VI',
+  },
+  'secret-message': {
+    deskWash: 'from-[#f8e2e8] via-[#edc9d5] to-[#e2bac8]',
+    spreadGlow: 'rgba(198, 86, 126, 0.15)',
+    folioLabel: 'Chapter 06 · Folio VII',
+  },
+};
+
+export const JournalShell: React.FC<JournalShellProps> = ({
+  isMuted,
+  onToggleMute,
+  onReplayIntro,
+}) => {
+  const [chapterIndex, setChapterIndex] = useState(0);
+  const [turnDirection, setTurnDirection] = useState<'next' | 'prev'>('next');
+  const [flipKey, setFlipKey] = useState(0);
+  const [easterEggOpen, setEasterEggOpen] = useState(false);
+  const [ribbonMenuOpen, setRibbonMenuOpen] = useState(false);
+  const [visitedChapters, setVisitedChapters] = useState<JournalChapterId[]>(() =>
+    loadVisitedChapters()
+  );
+  const [inBookshelfSubtab, setInBookshelfSubtab] = useState(false);
+  const [isJournalClosed, setIsJournalClosed] = useState(false);
+  const [activeTransition, setActiveTransition] = useState<ActiveTransitionPlan | null>(null);
+  const pendingSwapRef = useRef<(() => void) | null>(null);
+  const transitionCounterRef = useRef(0);
+
+  const currentChapter = JOURNAL_CHAPTERS[chapterIndex];
+  const atmosphere = CHAPTER_ATMOSPHERE[currentChapter.id];
+  const discoveredCount = EXPLORABLE_CHAPTER_IDS.filter((id) =>
+    visitedChapters.includes(id)
+  ).length;
+
+  useEffect(() => {
+    if (isJournalClosed) return;
+    if (!EXPLORABLE_CHAPTER_IDS.includes(currentChapter.id)) return;
+    setVisitedChapters((prev) => {
+      if (prev.includes(currentChapter.id)) return prev;
+      const next = [...prev, currentChapter.id];
+      try {
+        window.localStorage.setItem(VISITED_STORAGE_KEY, JSON.stringify(next));
+      } catch {
+        // Ignore storage quota errors
+      }
+      return next;
+    });
+  }, [currentChapter.id, isJournalClosed]);
+
+  useEffect(() => {
+    if (currentChapter.id !== 'hobbies') {
+      setInBookshelfSubtab(false);
+    }
+  }, [currentChapter.id]);
+
+  const commitPendingSwap = useCallback(() => {
+    const fn = pendingSwapRef.current;
+    pendingSwapRef.current = null;
+    if (fn) fn();
+  }, []);
+
+  const handleTransitionSwap = useCallback(() => {
+    commitPendingSwap();
+  }, [commitPendingSwap]);
+
+  const handleTransitionFinish = useCallback(() => {
+    commitPendingSwap();
+    setActiveTransition(null);
+  }, [commitPendingSwap]);
+
+  const handleTransitionSkip = useCallback(() => {
+    commitPendingSwap();
+    setActiveTransition(null);
+  }, [commitPendingSwap]);
+
+  const handleCloseJournal = () => {
+    pendingSwapRef.current = null;
+    setActiveTransition(null);
+    journalAudio.playPageTurn();
+    setRibbonMenuOpen(false);
+    setIsJournalClosed(true);
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+  };
+
+  const goToIndex = useCallback(
+    (nextIdx: number) => {
+      const clamped = Math.max(0, Math.min(JOURNAL_CHAPTERS.length - 1, nextIdx));
+      const wasClosed = isJournalClosed;
+      if (clamped === chapterIndex && !wasClosed && !activeTransition) return;
+
+      const prefersReduced =
+        typeof window !== 'undefined' &&
+        window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      const direction: 'next' | 'prev' = clamped > chapterIndex ? 'next' : 'prev';
+
+      const performSwap = () => {
+        setIsJournalClosed(false);
+        setTurnDirection(direction);
+        setChapterIndex(clamped);
+        setFlipKey((k) => k + 1);
+        setRibbonMenuOpen(false);
+        window.scrollTo({ top: 0, behavior: prefersReduced ? 'auto' : 'smooth' });
+      };
+
+      if (prefersReduced || wasClosed) {
+        pendingSwapRef.current = null;
+        setActiveTransition(null);
+        performSwap();
+        journalAudio.playPageTurn();
+        return;
+      }
+
+      const planId = ++transitionCounterRef.current;
+      const fromId = activeTransition ? activeTransition.toId : currentChapter.id;
+      const toId = JOURNAL_CHAPTERS[clamped].id;
+
+      if (fromId === toId && !wasClosed) {
+        pendingSwapRef.current = null;
+        performSwap();
+        setActiveTransition(null);
+        return;
+      }
+
+      const resolved = resolveChapterTransition(fromId, toId, direction, planId);
+      setRibbonMenuOpen(false);
+      pendingSwapRef.current = performSwap;
+      setActiveTransition({
+        id: planId,
+        ...resolved,
+      });
+    },
+    [activeTransition, chapterIndex, currentChapter.id, isJournalClosed]
+  );
+
+  const triggerGiantBookSubTransition = useCallback((commitSwap: () => void) => {
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) {
+      journalAudio.playPageTurn();
+      commitSwap();
+      return;
+    }
+
+    const planId = ++transitionCounterRef.current;
+    pendingSwapRef.current = commitSwap;
+    setActiveTransition({
+      id: planId,
+      kind: 'giant-book',
+      fromId: 'hobbies',
+      toId: 'hobbies',
+      targetTitle: "Naila's Bookshelf ♡",
+      targetSubtitle: 'Chapter 04 · Three.js Personal Library',
+      durationMs: 1480,
+      swapAtMs: 760,
+      direction: 'next',
+    });
+  }, []);
+
+  const goToChapterId = useCallback(
+    (id: JournalChapterId) => {
+      const idx = JOURNAL_CHAPTERS.findIndex((c) => c.id === id);
+      if (idx >= 0) goToIndex(idx);
+    },
+    [goToIndex]
+  );
+
+  useEffect(() => {
+    const handleKey = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT')
+      ) {
+        return;
+      }
+      if (isJournalClosed) return;
+      if (e.key === 'ArrowRight' && chapterIndex < JOURNAL_CHAPTERS.length - 1) {
+        goToIndex(chapterIndex + 1);
+      } else if (e.key === 'ArrowLeft' && chapterIndex > 0) {
+        goToIndex(chapterIndex - 1);
+      }
+    };
+    window.addEventListener('keydown', handleKey);
+    return () => window.removeEventListener('keydown', handleKey);
+  }, [chapterIndex, goToIndex, isJournalClosed]);
+
+  const renderPageContent = () => {
+    switch (currentChapter.id) {
+      case 'toc':
+        return (
+          <TableOfContentsPage
+            onSelectChapter={goToChapterId}
+            visitedChapters={visitedChapters}
+          />
+        );
+      case 'home':
+        return <HomePage />;
+      case 'about':
+        return <AboutPage />;
+      case 'projects':
+        return <ProjectsPage />;
+      case 'hobbies':
+        return (
+          <HobbiesPage
+            onBookshelfActiveChange={setInBookshelfSubtab}
+            onBeforeEnterBookshelf={triggerGiantBookSubTransition}
+          />
+        );
+      case 'ocean-game':
+        return <OceanGamePage onOpenSecretMessage={() => goToChapterId('secret-message')} />;
+      case 'secret-message':
+        return <SecretMessagePage onCloseJournal={handleCloseJournal} />;
+      default:
+        return null;
+    }
+  };
+
+  const navShortLabel = (id: JournalChapterId, fallback: string) => {
+    switch (id) {
+      case 'toc':
+        return 'Index';
+      case 'projects':
+        return 'Projects';
+      case 'hobbies':
+        return 'Hobbies';
+      case 'ocean-game':
+        return 'Ocean Game';
+      case 'secret-message':
+        return 'Secret';
+      default:
+        return fallback;
+    }
+  };
+
+  return (
+    <div
+      className={`journal-sparkle-cursor min-h-screen bg-gradient-to-br ${atmosphere.deskWash} px-3 py-4 transition-colors duration-700 sm:px-6 sm:py-6`}
+    >
+      <SparkleCursorTrail />
+      <RoamingSignatureButterfly paused={Boolean(activeTransition) || isJournalClosed} />
+      <CinematicTransitionStage
+        plan={activeTransition}
+        onSwapChapter={handleTransitionSwap}
+        onFinish={handleTransitionFinish}
+        onSkip={handleTransitionSkip}
+      />
+
+      {/* Clean Single-Row Top Navigation Bar with Sound Opt-In Toggle & GitHub Repository Icon */}
+      <header className="mx-auto mb-6 flex max-w-6xl items-center justify-between gap-6 border-b border-[#d5aebf] bg-[#fff8f5]/82 px-4 py-3 backdrop-blur-md">
+        <button
+          type="button"
+          onClick={() => goToChapterId('toc')}
+          className="font-display text-2xl font-semibold italic text-[var(--ink-plum)] whitespace-nowrap shrink-0 transition-colors hover:text-[var(--rose-accent)] cursor-pointer"
+        >
+          Naila&apos;s Little World
+        </button>
+
+        <nav
+          aria-label="Journal menu"
+          className="hidden lg:flex items-center gap-5 text-[13px] font-medium text-[var(--ink-soft)]"
+        >
+          {JOURNAL_CHAPTERS.map((ch, idx) => {
+            const active = idx === chapterIndex;
+            return (
+              <button
+                key={ch.id}
+                type="button"
+                onClick={() => goToIndex(idx)}
+                aria-current={active ? 'page' : undefined}
+                className={`whitespace-nowrap shrink-0 transition-colors cursor-pointer pb-0.5 ${
+                  active
+                    ? 'font-semibold text-[var(--rose-accent)] border-b-2 border-[var(--rose-accent)]'
+                    : 'hover:text-[var(--rose-accent)] border-b-2 border-transparent'
+                }`}
+              >
+                {navShortLabel(ch.id, ch.label)}
+              </button>
+            );
+          })}
+        </nav>
+
+        <div className="flex items-center gap-2.5 shrink-0">
+          <button
+            type="button"
+            onClick={onToggleMute}
+            aria-pressed={!isMuted}
+            aria-label={isMuted ? 'Enable ambient sound effects' : 'Mute ambient sound effects'}
+            title={isMuted ? 'Sound is off — click to enable' : 'Sound is on — click to mute'}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#d6b2c2] bg-white/90 px-3 py-1.5 text-xs font-medium text-[var(--ink-plum)] transition hover:border-[var(--rose-accent)] active:scale-[0.98] cursor-pointer whitespace-nowrap shrink-0"
+          >
+            {isMuted ? (
+              <VolumeX className="h-3.5 w-3.5 text-[var(--ink-soft)]" aria-hidden="true" />
+            ) : (
+              <Volume2 className="h-3.5 w-3.5 text-[var(--rose-accent)]" aria-hidden="true" />
+            )}
+            <span className="hidden sm:inline">{isMuted ? 'Sound Off' : 'Sound On'}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={onReplayIntro}
+            title="Replay cinematic introduction"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#d6b2c2] bg-white/90 px-3 py-1.5 text-xs font-medium text-[var(--ink-soft)] transition hover:border-[var(--rose-accent)] active:scale-[0.98] cursor-pointer whitespace-nowrap shrink-0"
+          >
+            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+            <span className="hidden sm:inline">Intro</span>
+          </button>
+
+          <a
+            href={PROFILE.githubRepoUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Open website GitHub repository"
+            title="Website GitHub Repository"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--rose-accent)] px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:bg-[var(--cover-burgundy)] active:scale-[0.98] whitespace-nowrap shrink-0"
+          >
+            <Github className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>GitHub</span>
+          </a>
+        </div>
+      </header>
+
+      {/* Desk Atmosphere Shelf: Changing Story Window & Exploration Memory Stamp */}
+      <div className="mx-auto mb-4 flex max-w-6xl flex-wrap items-end justify-between gap-4 px-2">
+        <div className="flex items-center gap-3">
+          <div className="border border-dashed border-[#cfa4b6] bg-[#fff9f7]/85 px-3.5 py-2 shadow-xs">
+            <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1" aria-hidden="true">
+                {EXPLORABLE_CHAPTER_IDS.map((id) => {
+                  const visited = visitedChapters.includes(id);
+                  return (
+                    <span
+                      key={id}
+                      className={`inline-block h-2 w-2 rounded-full transition-colors ${
+                        visited ? 'bg-[var(--rose-accent)]' : 'bg-[#dfc1cd]'
+                      }`}
+                    />
+                  );
+                })}
+              </div>
+              <span className="font-mono-num text-[11px] font-semibold text-[var(--ink-plum)]">
+                {discoveredCount} / {EXPLORABLE_CHAPTER_IDS.length} chapters discovered
+              </span>
+            </div>
+            <p className="font-hand mt-0.5 text-base leading-none text-[var(--rose-accent)]">
+              {discoveredCount === EXPLORABLE_CHAPTER_IDS.length
+                ? 'Every chapter explored — this journal remembers ♡'
+                : 'A journal that remembers every chapter you explore'}
+            </p>
+          </div>
+        </div>
+
+        <div className="flex items-end gap-3">
+          <span className="font-hand hidden text-lg text-[var(--ink-soft)] sm:inline">
+            Outside my window →
+          </span>
+          <StoryWindow
+            chapterId={currentChapter.id}
+            inBookshelfSubtab={inBookshelfSubtab}
+            isClosingEnding={isJournalClosed}
+          />
+        </div>
+      </div>
+
+      {/* Physical Hardcover Pink Scrapbook Diary OR Closed Cover Ending */}
+      {isJournalClosed ? (
+        <div className="mx-auto max-w-6xl">
+          <JournalClosingCover
+            onLeaveNote={() => goToChapterId('secret-message')}
+            onReturnBeginning={() => goToChapterId('toc')}
+          />
+        </div>
+      ) : (
+        <div
+          className={`journal-perspective mx-auto max-w-6xl animate-journal-open transition-transform duration-500 ease-out ${
+            activeTransition ? 'scale-[0.985]' : 'scale-100'
+          }`}
+        >
+          {/* Leather Hardcover Board with Stitched Trim & Brass Corners */}
+          <div className="relative rounded-[26px] border-[3px] border-[#b45678] bg-gradient-to-br from-[#d984a1] via-[#c7698a] to-[#a64b6d] p-3 shadow-[0_32px_70px_-20px_rgba(68,20,38,0.48)] sm:p-5">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-2 rounded-[20px] border border-dashed border-[#f7d8b5]/55"
+          />
+
+          <span aria-hidden="true" className="pointer-events-none absolute top-0 left-0 h-7 w-7 rounded-tl-[24px] border-t-4 border-l-4 border-[#d9ae72]" />
+          <span aria-hidden="true" className="pointer-events-none absolute top-0 right-0 h-7 w-7 rounded-tr-[24px] border-t-4 border-r-4 border-[#d9ae72]" />
+          <span aria-hidden="true" className="pointer-events-none absolute bottom-0 left-0 h-7 w-7 rounded-bl-[24px] border-b-4 border-l-4 border-[#d9ae72]" />
+          <span aria-hidden="true" className="pointer-events-none absolute bottom-0 right-0 h-7 w-7 rounded-br-[24px] border-b-4 border-r-4 border-[#d9ae72]" />
+
+          {/* Hanging Satin Ribbon Bookmark showing current chapter & opening Miniature TOC */}
+          <div className="absolute -top-3 right-8 z-30 sm:right-14">
+            <button
+              type="button"
+              onClick={() => {
+                journalAudio.playPaperRustle();
+                setRibbonMenuOpen((prev) => !prev);
+              }}
+              aria-expanded={ribbonMenuOpen}
+              title="Click ribbon bookmark to jump to any chapter or Table of Contents"
+              className="ribbon-bookmark flex items-center gap-1.5 bg-gradient-to-b from-[#962952] via-[#7e1f44] to-[#5e1431] px-4 pt-3 pb-5 text-xs font-medium text-[#fff4eb] shadow-lg transition-transform hover:translate-y-1 cursor-pointer"
+            >
+              <Bookmark className="h-3.5 w-3.5 text-[#f0c78d]" aria-hidden="true" />
+              <span className="font-hand text-lg leading-none whitespace-nowrap">
+                {currentChapter.id === 'toc'
+                  ? 'Index Bookmark'
+                  : `Ch. ${currentChapter.number} · Contents`}
+              </span>
+            </button>
+          </div>
+
+          {/* Tucked Side Easter Egg Margin Tab */}
+          <div className="hidden xl:block absolute top-28 -right-4 z-20">
+            <button
+              type="button"
+              onClick={() => {
+                journalAudio.playPaperRustle();
+                setEasterEggOpen((p) => !p);
+              }}
+              aria-expanded={easterEggOpen}
+              title="Discover a tiny tucked-in journal easter egg"
+              className="washi-tape washi-gold px-3 py-1.5 font-hand text-base text-[#4f3314] shadow-md transition hover:translate-x-1 cursor-pointer rotate-3"
+            >
+              {easterEggOpen ? '✦ Close secret' : '✦ Psst! Secret tab'}
+            </button>
+            {easterEggOpen && (
+              <div className="torn-paper-edge paper-vellum mt-2 w-60 border border-[#e3c79e] p-3.5 shadow-xl animate-letter-unfold">
+                <p className="font-hand text-lg leading-snug text-[#462734]">
+                  You found a tiny tucked margin note! Keep exploring every chapter—look out for
+                  peelable stickers, the brass lamp chain, and hidden timeline notes.
+                </p>
+              </div>
+            )}
+          </div>
+
+          {/* Layered Physical Paper Block Thickness */}
+          <div className="relative rounded-[18px] border border-[#d6b2c0] bg-[#efe0e5] p-1 sm:p-2 shadow-[inset_0_0_12px_rgba(92,34,58,0.18)]">
+            <div className="journal-paper relative min-h-[580px] overflow-hidden rounded-[14px] border border-[#e7cbd7] p-4 shadow-md sm:p-8">
+              {/* Chapter-Specific Atmospheric Warm Aura */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 transition-all duration-700"
+                style={{
+                  background: `radial-gradient(circle at 75% 18%, ${atmosphere.spreadGlow} 0%, transparent 58%)`,
+                }}
+              />
+
+              {/* Realistic Center Spine Crease */}
+              <div
+                aria-hidden="true"
+                className="spine-crease pointer-events-none absolute inset-y-0 left-1/2 hidden w-14 -translate-x-1/2 lg:block"
+              />
+
+              {/* Consistent Recurring Diary Running Header & Engraved Folio Stamp */}
+              <div className="relative z-10 mb-5 flex items-center justify-between border-b border-dotted border-[#d9b6c5] pb-2 text-[11px] text-[var(--ink-soft)]">
+                <span className="font-mono-num tracking-wider text-[var(--rose-accent)]">
+                  {atmosphere.folioLabel}
+                </span>
+                <span className="font-hand hidden text-lg text-[var(--ink-soft)] sm:inline">
+                  ✧ Naila&apos;s Little World ✧
+                </span>
+                <span className="font-mono-num">
+                  p. 0{chapterIndex} / 0{JOURNAL_CHAPTERS.length - 1}
+                </span>
+              </div>
+
+              {/* Animated Turning Page Spread with Warm Light Sweep */}
+              <div
+                key={flipKey}
+                className={`relative z-10 ${
+                  turnDirection === 'next' ? 'animate-page-next' : 'animate-page-prev'
+                }`}
+              >
+                <div
+                  aria-hidden="true"
+                  className="animate-light-sweep pointer-events-none absolute inset-y-0 left-0 z-20 w-40 bg-gradient-to-r from-transparent via-[#fff6e3]/45 to-transparent"
+                />
+                {renderPageContent()}
+              </div>
+
+              {/* Physical Page Turn Footer Inside Diary */}
+              <div className="relative z-10 mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-dashed border-[#d8b3c3] pt-4">
+                <button
+                  type="button"
+                  onClick={() => goToIndex(chapterIndex - 1)}
+                  disabled={chapterIndex === 0}
+                  className="border border-[#d5aebf] bg-[#fffaf7] px-4 py-2 text-xs font-semibold text-[var(--ink-plum)] shadow-xs transition hover:border-[var(--rose-accent)] active:scale-[0.98] disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed whitespace-nowrap shrink-0"
+                >
+                  ← Previous Page
+                </button>
+
+                <div className="flex flex-col items-center text-center">
+                  <button
+                    type="button"
+                    onClick={() => goToChapterId('toc')}
+                    className="font-mono-num text-xs font-semibold text-[var(--rose-accent)] hover:underline cursor-pointer"
+                  >
+                    Page 0{chapterIndex} / 0{JOURNAL_CHAPTERS.length - 1} · Contents
+                  </button>
+                  <span className="font-hand text-lg text-[var(--ink-soft)]">
+                    {currentChapter.label}
+                  </span>
+                </div>
+
+                {chapterIndex === JOURNAL_CHAPTERS.length - 1 ? (
+                  <button
+                    type="button"
+                    onClick={handleCloseJournal}
+                    className="bg-[var(--rose-accent)] px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-[var(--cover-burgundy)] active:scale-[0.98] cursor-pointer whitespace-nowrap shrink-0"
+                  >
+                    Close the Journal ♡
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => goToIndex(chapterIndex + 1)}
+                    className="bg-[var(--rose-accent)] px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-[var(--cover-burgundy)] active:scale-[0.98] cursor-pointer whitespace-nowrap shrink-0"
+                  >
+                    Next Page →
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      )}
+
+      {/* Mobile & Tablet Chapter Switcher Strip */}
+      <nav
+        aria-label="Chapter quick menu"
+        className="mx-auto mt-5 flex max-w-4xl flex-wrap items-center justify-center gap-2 lg:hidden"
+      >
+        {JOURNAL_CHAPTERS.map((ch, idx) => (
+          <button
+            key={ch.id}
+            type="button"
+            onClick={() => goToIndex(idx)}
+            aria-current={idx === chapterIndex ? 'page' : undefined}
+            className={`border px-3 py-1.5 text-xs transition cursor-pointer whitespace-nowrap shrink-0 ${
+              idx === chapterIndex
+                ? 'border-[var(--rose-accent)] bg-[var(--rose-accent)] text-white font-semibold'
+                : 'border-[#d8b3c3] bg-white/85 text-[var(--ink-soft)] hover:border-[var(--rose-accent)]'
+            }`}
+          >
+            {navShortLabel(ch.id, ch.label)}
+          </button>
+        ))}
+      </nav>
+
+      {/* Global Floating Satin Ribbon Bookmark Navigation Control */}
+      <FloatingRibbonNav
+        open={ribbonMenuOpen}
+        onToggleOpen={() => {
+          journalAudio.playPaperRustle();
+          setRibbonMenuOpen((p) => !p);
+        }}
+        onClose={() => setRibbonMenuOpen(false)}
+        currentChapterId={currentChapter.id}
+        currentChapterNumber={currentChapter.number}
+        currentChapterLabel={currentChapter.label}
+        onSelectChapter={goToChapterId}
+        isMuted={isMuted}
+        onToggleMute={onToggleMute}
+        onReplayIntro={onReplayIntro}
+        visitedChapters={visitedChapters}
+      />
+
+      {/* Global Site Footer with Website GitHub Repository Icon */}
+      <footer className="mx-auto mt-8 flex max-w-6xl flex-wrap items-center justify-between gap-4 border-t border-[#d4acb9] px-3 py-5 pb-20 text-xs text-[var(--ink-soft)] sm:pb-6">
+        <div className="space-y-0.5">
+          <div className="font-semibold text-[var(--ink-plum)]">
+            {PROFILE.fullName} · {PROFILE.course} · {PROFILE.university}
+          </div>
+          <div>
+            Interactive digital journal · Co-created with AI buddies as an imaginative personal world.
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-5">
+          <button
+            type="button"
+            onClick={() => goToChapterId('toc')}
+            className="font-medium text-[var(--ink-plum)] underline underline-offset-4 hover:text-[var(--rose-accent)] cursor-pointer whitespace-nowrap shrink-0"
+          >
+            Table of Contents
+          </button>
+          <a
+            href={PROFILE.githubUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-medium text-[var(--ink-plum)] underline underline-offset-4 hover:text-[var(--rose-accent)] whitespace-nowrap shrink-0"
+          >
+            GitHub Profile
+          </a>
+          <a
+            href={PROFILE.githubRepoUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Website GitHub Repository"
+            className="inline-flex items-center gap-1.5 border border-[#cfa4b6] bg-white/85 px-3.5 py-1.5 font-semibold text-[var(--rose-accent)] shadow-xs transition hover:border-[var(--rose-accent)] whitespace-nowrap shrink-0"
+          >
+            <Github className="h-4 w-4" aria-hidden="true" />
+            <span>Website Repository</span>
+          </a>
+        </div>
+      </footer>
+    </div>
+  );
+};

@@ -1,0 +1,506 @@
+@import "tailwindcss";
+
+:root {
+  --desk-wood: #ebd5dc;
+  --cover-pink: #d47b98;
+  --cover-burgundy: #751f40;
+  --paper-ivory: #fdf8f1;
+  --paper-cream: #fff9f3;
+  --paper-rose: #fcecf2;
+  --paper-vellum: #fbf3e8;
+  --paper-manila: #f5e6cf;
+  --paper-edge: #dfc2ce;
+  --ink-plum: #28141e;
+  --ink-soft: #5b3a49;
+  --rose-accent: #a63460;
+  --gold-brass: #b78042;
+  --ease-journal: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at 12% 14%, rgba(255, 240, 246, 0.9) 0%, transparent 48%),
+    radial-gradient(circle at 86% 82%, rgba(235, 198, 211, 0.72) 0%, transparent 52%),
+    linear-gradient(140deg, #f3dee6 0%, #e7cad6 50%, #ddc0cb 100%);
+  color: var(--ink-plum);
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+.font-display {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+}
+
+.font-hand {
+  font-family: 'Caveat', cursive, sans-serif;
+}
+
+.font-mono-num {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ============================================================================
+   MAXIMALIST SCRAPBOOK PAPER TEXTURES & TORN EDGES
+   ============================================================================ */
+
+/* Warm ivory cotton journal page with fine fiber speckle */
+.journal-paper {
+  background-color: var(--paper-cream);
+  background-image:
+    radial-gradient(rgba(166, 52, 96, 0.045) 1px, transparent 0),
+    radial-gradient(rgba(183, 128, 66, 0.035) 1px, transparent 0),
+    linear-gradient(180deg, rgba(255, 253, 250, 0.85) 0%, rgba(252, 236, 242, 0.65) 100%);
+  background-size: 26px 26px, 19px 19px, 100% 100%;
+  background-position: 0 0, 11px 9px, 0 0;
+}
+
+/* Notebook ruled page lines */
+.paper-lined {
+  background-color: #fffcf6;
+  background-image:
+    linear-gradient(90deg, transparent 34px, rgba(196, 98, 134, 0.24) 34px, rgba(196, 98, 134, 0.24) 35px, transparent 35px),
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0px,
+      transparent 29px,
+      rgba(166, 52, 96, 0.13) 29px,
+      rgba(166, 52, 96, 0.13) 30px
+    );
+}
+
+/* Graph / Engineering grid scrap paper */
+.paper-grid {
+  background-color: #fffaf4;
+  background-image:
+    linear-gradient(to right, rgba(183, 128, 66, 0.09) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(183, 128, 66, 0.09) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+/* Dot-grid journal scrap */
+.paper-dotgrid {
+  background-color: #fff6f9;
+  background-image: radial-gradient(rgba(166, 52, 96, 0.22) 1.1px, transparent 1.1px);
+  background-size: 16px 16px;
+}
+
+/* Vintage aged vellum parchment */
+.paper-vellum {
+  background:
+    radial-gradient(circle at 80% 18%, rgba(255, 245, 224, 0.85) 0%, transparent 60%),
+    linear-gradient(145deg, #fbf1e2 0%, #f5e5cf 100%);
+}
+
+/* Deckled / Torn Paper Polygon Edges */
+.torn-paper-edge {
+  clip-path: polygon(
+    0% 1.2%, 4% 0.2%, 9% 1.4%, 15% 0.3%, 22% 1.1%, 29% 0.1%, 36% 1.3%,
+    44% 0.3%, 52% 1.2%, 60% 0.2%, 68% 1.3%, 76% 0.1%, 84% 1.2%, 92% 0.3%, 100% 1.1%,
+    99.2% 12%, 100% 24%, 99.1% 38%, 100% 52%, 99.2% 68%, 100% 84%, 99.3% 98.8%,
+    92% 99.8%, 85% 98.6%, 77% 99.7%, 69% 98.7%, 61% 99.8%, 53% 98.7%,
+    45% 99.7%, 37% 98.6%, 29% 99.8%, 21% 98.7%, 13% 99.7%, 6% 98.6%, 0% 99.6%,
+    0.8% 85%, 0% 71%, 0.9% 57%, 0% 42%, 0.8% 28%, 0% 15%
+  );
+}
+
+.torn-bottom-edge {
+  clip-path: polygon(
+    0% 0%, 100% 0%, 100% 96%,
+    95% 99%, 89% 95.5%, 83% 99%, 76% 96%, 70% 99.5%, 63% 95.5%,
+    56% 99%, 49% 96%, 42% 99.2%, 35% 95.5%, 28% 99%, 21% 95.8%,
+    14% 99.2%, 7% 95.8%, 0% 98.8%
+  );
+}
+
+/* Translucent Patterned Washi Tape Strips */
+.washi-tape {
+  position: relative;
+  box-shadow: 0 2px 5px rgba(70, 32, 46, 0.16);
+  backdrop-filter: blur(1px);
+  clip-path: polygon(
+    4% 0%, 96% 0%,
+    100% 16%, 97% 32%, 100% 48%, 97% 66%, 100% 84%, 96% 100%,
+    4% 100%,
+    0% 84%, 3% 66%, 0% 48%, 3% 32%, 0% 16%
+  );
+}
+
+.washi-rose {
+  background: repeating-linear-gradient(
+    -45deg,
+    rgba(232, 146, 178, 0.72),
+    rgba(232, 146, 178, 0.72) 8px,
+    rgba(255, 227, 236, 0.76) 8px,
+    rgba(255, 227, 236, 0.76) 16px
+  );
+}
+
+.washi-gold {
+  background: repeating-linear-gradient(
+    90deg,
+    rgba(218, 174, 108, 0.65),
+    rgba(218, 174, 108, 0.65) 6px,
+    rgba(250, 233, 200, 0.74) 6px,
+    rgba(250, 233, 200, 0.74) 12px
+  );
+}
+
+.washi-polka {
+  background-color: rgba(243, 187, 207, 0.74);
+  background-image: radial-gradient(rgba(255, 255, 255, 0.72) 1.6px, transparent 1.6px);
+  background-size: 9px 9px;
+}
+
+.washi-sage {
+  background: linear-gradient(135deg, rgba(182, 206, 188, 0.76), rgba(218, 233, 220, 0.78));
+}
+
+/* Deep Realistic Open-Book Spine Shadow */
+.spine-crease {
+  background: linear-gradient(
+    90deg,
+    rgba(117, 31, 64, 0) 0%,
+    rgba(117, 31, 64, 0.06) 32%,
+    rgba(66, 18, 36, 0.22) 49%,
+    rgba(255, 255, 255, 0.28) 51%,
+    rgba(117, 31, 64, 0.08) 66%,
+    rgba(117, 31, 64, 0) 100%
+  );
+}
+
+/* Ribbon Bookmark Notched Tail */
+.ribbon-bookmark {
+  clip-path: polygon(0% 0%, 100% 0%, 100% 100%, 50% 82%, 0% 100%);
+}
+
+/* Realistic 3D Page Turning */
+.journal-perspective {
+  perspective: 2100px;
+}
+
+@keyframes pageFlipNext {
+  0% {
+    opacity: 0.25;
+    transform: rotateY(18deg) scale(0.985);
+    filter: brightness(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: rotateY(0deg) scale(1);
+    filter: brightness(1);
+  }
+}
+
+@keyframes pageFlipPrev {
+  0% {
+    opacity: 0.25;
+    transform: rotateY(-18deg) scale(0.985);
+    filter: brightness(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: rotateY(0deg) scale(1);
+    filter: brightness(1);
+  }
+}
+
+.animate-page-next {
+  transform-origin: left center;
+  animation: pageFlipNext 0.58s var(--ease-journal) both;
+}
+
+.animate-page-prev {
+  transform-origin: right center;
+  animation: pageFlipPrev 0.58s var(--ease-journal) both;
+}
+
+@keyframes journalOpenCover {
+  0% {
+    opacity: 0;
+    transform: scale(0.95) rotateX(6deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotateX(0deg);
+  }
+}
+
+.animate-journal-open {
+  animation: journalOpenCover 0.8s var(--ease-journal) both;
+}
+
+@keyframes floatGentle {
+  0%,
+  100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-6px) rotate(2deg);
+  }
+}
+
+.animate-float-gentle {
+  animation: floatGentle 4.2s ease-in-out infinite;
+}
+
+@keyframes handwriteReveal {
+  from {
+    clip-path: inset(0 100% 0 0);
+    opacity: 0.4;
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+    opacity: 1;
+  }
+}
+
+.animate-handwrite {
+  animation: handwriteReveal 1.15s cubic-bezier(0.25, 1, 0.5, 1) both;
+}
+
+@keyframes letterUnfold {
+  0% {
+    opacity: 0;
+    transform: perspective(900px) rotateX(48deg) scaleY(0.55) translateY(22px);
+  }
+  60% {
+    opacity: 1;
+    transform: perspective(900px) rotateX(-6deg) scaleY(1.02) translateY(-2px);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(900px) rotateX(0deg) scaleY(1) translateY(0);
+  }
+}
+
+.animate-letter-unfold {
+  transform-origin: center top;
+  animation: letterUnfold 0.85s var(--ease-journal) both;
+}
+
+@keyframes pageLightSweep {
+  0% {
+    opacity: 0.85;
+    transform: translateX(-110%);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(120%);
+  }
+}
+
+.animate-light-sweep {
+  animation: pageLightSweep 0.95s var(--ease-journal) both;
+}
+
+@keyframes polaroidExpand {
+  0% {
+    opacity: 0;
+    transform: scale(0.9) rotate(-3deg) translateY(14px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(-0.5deg) translateY(0);
+  }
+}
+
+.animate-polaroid-expand {
+  animation: polaroidExpand 0.42s var(--ease-journal) both;
+}
+
+@keyframes chapterSoftFade {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-chapter-soft {
+  animation: chapterSoftFade 0.48s var(--ease-journal) both;
+}
+
+@keyframes wingFlutterL {
+  0%, 100% { transform: scaleX(1) skewY(0deg); }
+  50% { transform: scaleX(0.42) skewY(4deg); }
+}
+
+@keyframes wingFlutterR {
+  0%, 100% { transform: scaleX(1) skewY(0deg); }
+  50% { transform: scaleX(0.42) skewY(-4deg); }
+}
+
+.animate-wing-left {
+  transform-origin: right center;
+  animation: wingFlutterL 1.8s ease-in-out infinite;
+}
+
+.animate-wing-right {
+  transform-origin: left center;
+  animation: wingFlutterR 1.8s ease-in-out infinite;
+}
+
+@keyframes butterflyFlyAcross {
+  0% {
+    opacity: 0;
+    transform: translate(-110px, 34px) rotate(-10deg) scale(0.85);
+  }
+  20% {
+    opacity: 1;
+  }
+  50% {
+    transform: translate(12px, -16px) rotate(6deg) scale(1.06);
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: translate(0px, 0px) rotate(-4deg) scale(1);
+  }
+}
+
+.animate-butterfly-arrive {
+  animation: butterflyFlyAcross 2.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes windowRainDrop {
+  0% {
+    transform: translateY(-14px);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.72;
+  }
+  100% {
+    transform: translateY(96px);
+    opacity: 0;
+  }
+}
+
+.animate-window-rain {
+  animation: windowRainDrop 1.45s linear infinite;
+}
+
+@keyframes windowCloudDrift {
+  0%, 100% {
+    transform: translateX(-6px);
+  }
+  50% {
+    transform: translateX(10px);
+  }
+}
+
+.animate-window-cloud {
+  animation: windowCloudDrift 11s ease-in-out infinite;
+}
+
+@keyframes journalClosingCover {
+  0% {
+    opacity: 0.2;
+    transform: perspective(1400px) rotateY(-28deg) scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(1400px) rotateY(0deg) scale(1);
+  }
+}
+
+.animate-journal-close {
+  transform-origin: left center;
+  animation: journalClosingCover 1.15s var(--ease-journal) both;
+}
+
+@keyframes eqWave {
+  0%,
+  100% {
+    transform: scaleY(0.28);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.eq-bar {
+  transform-origin: bottom;
+  animation: eqWave 0.72s ease-in-out infinite;
+}
+
+@keyframes spinSlow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-vinyl-spin {
+  animation: spinSlow 6s linear infinite;
+}
+
+@keyframes realZoomIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.84);
+    text-shadow: 0 0 10px rgba(255, 224, 178, 0.25);
+  }
+  38% {
+    opacity: 1;
+    transform: scale(1.22);
+    text-shadow: 0 0 38px rgba(255, 214, 229, 0.95), 0 0 80px rgba(255, 219, 148, 0.8);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(7);
+    text-shadow: 0 0 110px rgba(255, 255, 255, 1);
+  }
+}
+
+.animate-real-zoom {
+  animation: realZoomIn 3.1s cubic-bezier(0.35, 0, 0.25, 1) forwards;
+}
+
+/* Custom subtle desktop sparkle cursor helper (touch devices keep native cursor) */
+@media (pointer: fine) {
+  .journal-sparkle-cursor {
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M12 2 L14 9 L21 11 L14 13 L12 20 L10 13 L3 11 L10 9 Z' fill='%23a63460' stroke='%23fff8f3' stroke-width='1.2'/%3E%3C/svg%3E") 11 11, auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-page-next,
+  .animate-page-prev,
+  .animate-journal-open,
+  .animate-float-gentle,
+  .animate-handwrite,
+  .animate-letter-unfold,
+  .animate-light-sweep,
+  .animate-polaroid-expand,
+  .animate-chapter-soft,
+  .animate-wing-left,
+  .animate-wing-right,
+  .animate-butterfly-arrive,
+  .animate-window-rain,
+  .animate-window-cloud,
+  .animate-journal-close,
+  .animate-vinyl-spin,
+  .eq-bar,
+  .animate-real-zoom {
+    animation: none !important;
+  }
+}

@@ -1,0 +1,433 @@
+import React, { useState } from 'react';
+import { ABOUT_ENTRIES, PERSONAL_TIMELINE, PROFILE, SCENE_ASSETS } from '../../../data/journalData';
+import { journalAudio } from '../../../audio/journalAudio';
+import { ScrapbookLightbox } from '../ScrapbookLightbox';
+import { RevealOnScroll, useDecorativeParallax } from '../RevealOnScroll';
+import { SignatureButterfly } from '../SignatureButterfly';
+
+export const AboutPage: React.FC = () => {
+  const [openTimelineId, setOpenTimelineId] = useState<string | null>(PERSONAL_TIMELINE[0].id);
+  const [lightboxImage, setLightboxImage] = useState<{ src: string; caption: string } | null>(
+    null
+  );
+  const sketchParallaxRef = useDecorativeParallax(10);
+  const postcardParallaxRef = useDecorativeParallax(12);
+
+  return (
+    <div className="space-y-10">
+      {/* Chapter Header */}
+      <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-dashed border-[#d9b3c3] pb-3">
+        <div>
+          <span className="font-mono-num text-xs uppercase tracking-wider text-[var(--rose-accent)]">
+            Chapter 02 · Four Scrapbook Spreads
+          </span>
+          <h2 className="font-display text-3xl font-semibold text-[var(--ink-plum)] sm:text-4xl">
+            About Me
+          </h2>
+        </div>
+        <span className="font-hand text-xl text-[var(--rose-accent)]">
+          memories, personality, values &amp; dreams
+        </span>
+      </div>
+
+      {/* SPREAD 01 — ENTRY 01: WHO AM I? (Ruled Diary Sheet + Ink Exam Stamp + AI Buddies Scrapbook Cutout) */}
+      <section className="grid grid-cols-1 items-center gap-6 lg:grid-cols-12">
+        <article className="paper-lined torn-paper-edge relative border border-[#e3c2cf] p-6 shadow-md lg:col-span-8 sm:p-8">
+          <div
+            aria-hidden="true"
+            className="washi-tape washi-rose pointer-events-none absolute -top-2.5 left-10 h-4 w-24 -rotate-2"
+          />
+
+          <div className="mb-4 flex flex-wrap items-start justify-between gap-4">
+            <h3 className="font-display text-3xl font-semibold text-[var(--ink-plum)]">
+              {ABOUT_ENTRIES.entry01Title}
+            </h3>
+
+            {/* Decorative Achievement Stamp: 656.6 / 700 */}
+            <div className="-rotate-6 border-2 border-double border-[var(--rose-accent)] bg-[#fff5f8] px-4 py-1.5 text-center shadow-xs">
+              <div className="font-mono-num text-sm font-bold tracking-wider text-[var(--rose-accent)]">
+                656.6 / 700
+              </div>
+              <div className="text-[10px] font-semibold uppercase tracking-wider text-[var(--ink-soft)]">
+                State Exam Stamp
+              </div>
+            </div>
+          </div>
+
+          <div className="space-y-3 text-sm leading-relaxed text-[var(--ink-plum)]">
+            {ABOUT_ENTRIES.entry01Paragraphs.map((para, i) => (
+              <p key={i}>{para}</p>
+            ))}
+          </div>
+        </article>
+
+        {/* Real Landscape Polaroid Snapshot of Naila by the Window */}
+        <aside ref={sketchParallaxRef} className="relative flex flex-col items-center lg:col-span-4">
+          <button
+            type="button"
+            onClick={() => {
+              journalAudio.playSparkle(2);
+              setLightboxImage({
+                src: PROFILE.portraitSecondary,
+                caption: 'Naila · ADA University — dreaming up this journal ♡',
+              });
+            }}
+            aria-label="Inspect Naila window portrait"
+            className="group relative w-full max-w-[300px] rotate-2 border border-[#e3c79e] bg-[#fffdf8] p-3 pb-4 shadow-lg transition-all duration-300 hover:-translate-y-1 hover:rotate-0 hover:shadow-xl cursor-pointer"
+          >
+            <div
+              aria-hidden="true"
+              className="washi-tape washi-gold pointer-events-none mx-auto -mt-5 mb-2 h-4 w-20 -rotate-2"
+            />
+            <img
+              src={PROFILE.portraitSecondary}
+              alt="Naila Guliyeva looking toward a bright morning window"
+              className="aspect-[16/9] w-full border border-[#e6d1c6] object-cover object-center transition-transform duration-500 group-hover:scale-[1.03]"
+            />
+            <p className="font-hand mt-2.5 text-center text-xl leading-snug text-[var(--ink-plum)]">
+              Naila + AI Buddies: turning ideas into interactive pages ♡
+            </p>
+          </button>
+        </aside>
+      </section>
+
+      {/* SPREAD 02 — ENTRY 02: MY PERSONALITY (Dual Contrasting Mood Collage) */}
+      <RevealOnScroll>
+        <section className="relative border-y border-dashed border-[#d9b3c3] py-8">
+        <div className="grid grid-cols-1 items-center gap-6 lg:grid-cols-12">
+          {/* Two Contrasting Mood Polaroids */}
+          <div className="grid grid-cols-2 gap-4 lg:col-span-5">
+            {/* Mood 1: Introverted / Quiet Observer */}
+            <div className="-rotate-2 border border-[#d6cce2] bg-[#f7f4fb] p-3.5 shadow-md">
+              <div
+                aria-hidden="true"
+                className="washi-tape washi-sage pointer-events-none mx-auto -mt-5 mb-2 h-3.5 w-16"
+              />
+              <svg viewBox="0 0 120 90" className="w-full bg-[#241c33] p-2" aria-hidden="true">
+                <circle cx="90" cy="24" r="10" fill="#fef3c7" opacity="0.9" />
+                <circle cx="24" cy="20" r="1.4" fill="#ffffff" />
+                <circle cx="48" cy="14" r="1.8" fill="#ffffff" />
+                <circle cx="66" cy="30" r="1.2" fill="#ffffff" />
+                <path d="M22 70 Q60 54 98 70" fill="none" stroke="#c4b5fd" strokeWidth="2" />
+                <rect x="44" y="54" width="32" height="18" rx="2" fill="#fdf6ec" />
+              </svg>
+              <div className="font-display mt-2.5 text-lg font-semibold text-[#2e2040]">
+                Quiet Observer
+              </div>
+              <p className="font-hand text-base text-[#5a4a70]">
+                calm nights, books &amp; deep thoughts
+              </p>
+            </div>
+
+            {/* Mood 2: Extroverted / Expressive Spark */}
+            <div className="translate-y-3 rotate-2 border border-[#ecc4d4] bg-[#fff4f8] p-3.5 shadow-md">
+              <div
+                aria-hidden="true"
+                className="washi-tape washi-polka pointer-events-none mx-auto -mt-5 mb-2 h-3.5 w-16"
+              />
+              <svg viewBox="0 0 120 90" className="w-full bg-[#fff0d8] p-2" aria-hidden="true">
+                <circle cx="60" cy="34" r="16" fill="#f59e0b" opacity="0.32" />
+                <circle cx="60" cy="34" r="9" fill="#f59e0b" opacity="0.75" />
+                <path d="M24 62 Q40 48 56 62" fill="none" stroke="#b8426f" strokeWidth="2" />
+                <path d="M64 62 Q80 48 96 62" fill="none" stroke="#b8426f" strokeWidth="2" />
+                <circle cx="40" cy="68" r="6" fill="#f48fb1" />
+                <circle cx="80" cy="68" r="6" fill="#b78042" />
+              </svg>
+              <div className="font-display mt-2.5 text-lg font-semibold text-[var(--ink-plum)]">
+                Expressive Spark
+              </div>
+              <p className="font-hand text-base text-[var(--ink-soft)]">
+                warm laughter &amp; lively talks
+              </p>
+            </div>
+          </div>
+
+          {/* Entry 02 Prose */}
+          <article className="paper-vellum torn-paper-edge border border-[#e3c79e] p-6 shadow-sm lg:col-span-7 sm:p-7">
+            <h3 className="font-display mb-3 text-3xl font-semibold text-[var(--ink-plum)]">
+              {ABOUT_ENTRIES.entry02Title}
+            </h3>
+            <div className="space-y-3 text-sm leading-relaxed text-[var(--ink-plum)]">
+              {ABOUT_ENTRIES.entry02Paragraphs.map((para, i) => (
+                <p key={i}>{para}</p>
+              ))}
+            </div>
+          </article>
+        </div>
+        </section>
+      </RevealOnScroll>
+
+      {/* SPREAD 03 — ENTRY 03: WHAT I VALUE (Vellum Note + Handwritten Taped Index Strips) */}
+      <RevealOnScroll>
+        <section className="grid grid-cols-1 items-center gap-6 lg:grid-cols-12">
+        <article className="paper-grid border border-[#e3c7b0] p-6 shadow-sm lg:col-span-6 sm:p-7">
+          <h3 className="font-display mb-3 text-3xl font-semibold text-[var(--ink-plum)]">
+            {ABOUT_ENTRIES.entry03Title}
+          </h3>
+          <p className="text-sm leading-relaxed text-[var(--ink-plum)]">
+            {ABOUT_ENTRIES.entry03Intro}
+          </p>
+        </article>
+
+        {/* Five Layered Handwritten Taped Paper Slips */}
+        <div className="flex flex-wrap items-center justify-center gap-4 lg:col-span-6">
+          {ABOUT_ENTRIES.valuesList.map((val, idx) => {
+            const tilts = ['-rotate-2', 'rotate-2', '-rotate-1', 'rotate-1', '-rotate-3'];
+            const icons = ['★', '🌱', '🕊️', '📖', '✦'];
+            return (
+              <div
+                key={val}
+                className={`relative border border-[#dfbecb] bg-[#fffdf8] px-5 py-3 shadow-md ${tilts[idx % tilts.length]}`}
+              >
+                <span
+                  aria-hidden="true"
+                  className="washi-tape washi-rose pointer-events-none absolute -top-2 left-1/2 h-3 w-12 -translate-x-1/2"
+                />
+                <span className="font-hand text-2xl font-semibold text-[var(--rose-accent)]">
+                  <span aria-hidden="true" className="mr-1.5 text-base text-[#b78042]">
+                    {icons[idx]}
+                  </span>
+                  {val}
+                </span>
+              </div>
+            );
+          })}
+        </div>
+        </section>
+      </RevealOnScroll>
+
+      {/* SPREAD 04 — ENTRY 04: MY DREAMS (Postcard Flat-Lay + Handwritten Wish List) */}
+      <RevealOnScroll>
+        <section className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
+          <div ref={postcardParallaxRef} className="relative lg:col-span-5">
+            <button
+              type="button"
+              onClick={() => {
+                journalAudio.playSparkle(3);
+                setLightboxImage({
+                  src: SCENE_ASSETS.abroadPostcard,
+                  caption: 'Dreaming of studying abroad — globe, airmail postcard & paper airplane',
+                });
+              }}
+              className="group relative block w-full -rotate-1 border border-[#e3c79e] bg-[#fffdf8] p-2.5 shadow-lg transition-all duration-300 hover:-translate-y-1 hover:rotate-0 hover:shadow-xl cursor-pointer"
+            >
+              <div
+                aria-hidden="true"
+                className="washi-tape washi-gold pointer-events-none absolute -top-3 left-8 h-4 w-24 -rotate-3"
+              />
+              <img
+                src={SCENE_ASSETS.abroadPostcard}
+                alt="Brass globe, stamped airmail envelope, and paper airplane on parchment"
+                loading="lazy"
+                referrerPolicy="no-referrer"
+                className="aspect-[4/3] w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+              />
+              <p className="font-hand mt-2 text-center text-lg text-[var(--ink-soft)]">
+                Postcard to my future abroad chapter (click to inspect)
+              </p>
+            </button>
+          </div>
+
+        <article className="space-y-4 lg:col-span-7">
+          <h3 className="font-display text-3xl font-semibold text-[var(--ink-plum)]">
+            {ABOUT_ENTRIES.entry04Title}
+          </h3>
+          <ul className="space-y-3">
+            {ABOUT_ENTRIES.dreamsList.map((dream) => (
+              <li
+                key={dream.id}
+                className="flex items-start gap-3.5 border-b border-dotted border-[#d9b3c3] pb-3"
+              >
+                <span
+                  aria-hidden="true"
+                  className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center border border-[#dfc1cd] bg-[#fff5f8] text-base"
+                >
+                  {dream.icon === 'plane' ? '✈️' : dream.icon === 'star' ? '⭐' : '🌸'}
+                </span>
+                <span className="text-sm leading-relaxed text-[var(--ink-plum)]">
+                  {dream.text}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </article>
+        </section>
+      </RevealOnScroll>
+
+      {/* INTERACTIVE FUTURE TIMELINE — PAST, PRESENT & FUTURE */}
+      <RevealOnScroll>
+        <section className="paper-vellum relative border border-[#e3c79e] p-6 shadow-sm sm:p-7">
+          <div
+            aria-hidden="true"
+            className="washi-tape washi-sage pointer-events-none absolute -top-2.5 right-10 h-4 w-24 rotate-2"
+          />
+
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-dashed border-[#dec09e] pb-3">
+            <div>
+              <span className="font-mono-num text-[11px] font-semibold uppercase tracking-widest text-[var(--rose-accent)]">
+                Interactive Future Timeline
+              </span>
+              <h3 className="font-display text-3xl font-semibold text-[var(--ink-plum)]">
+                Past, Present &amp; Future
+              </h3>
+            </div>
+            <div className="flex items-center gap-3">
+              <span className="font-hand text-xl text-[var(--rose-accent)]">
+                Click any chapter stone to read inside
+              </span>
+              <SignatureButterfly
+                size="sm"
+                hiddenThought="I'm still becoming who I hope to be—one curious day at a time ♡"
+              />
+            </div>
+          </div>
+
+          <div className="space-y-7">
+            {/* ERA 1: PAST — Where It Began (Warm Sepia Archive) */}
+            <div>
+              <div className="mb-2.5 flex items-center gap-2">
+                <span className="font-mono-num border border-[#c89d72] bg-[#f4e4cd] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-widest text-[#6b4423]">
+                  PAST — Where It Began
+                </span>
+                <span className="font-hand text-lg text-[#7a5436]">pressed memories &amp; foundations</span>
+              </div>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                {PERSONAL_TIMELINE.filter((n) => n.era === 'past').map((node) => {
+                  const isOpen = openTimelineId === node.id;
+                  return (
+                    <button
+                      key={node.id}
+                      type="button"
+                      onClick={() => {
+                        journalAudio.playPaperRustle();
+                        setOpenTimelineId((prev) => (prev === node.id ? null : node.id));
+                      }}
+                      aria-expanded={isOpen}
+                      className={`border-2 p-4 text-left transition-all active:scale-[0.98] cursor-pointer ${
+                        isOpen
+                          ? 'border-[#8f5b34] bg-[#fbf0df] shadow-md -translate-y-0.5'
+                          : 'border-[#d7bb97] bg-[#fcf6eb] hover:border-[#8f5b34] hover:-translate-y-0.5'
+                      }`}
+                    >
+                      <div className="font-mono-num text-[10px] font-semibold uppercase text-[#8a5832]">
+                        ✓ {node.step}
+                      </div>
+                      <div className="font-display mt-1 text-lg font-semibold leading-snug text-[#3d2516]">
+                        {node.title}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* ERA 2: PRESENT — Where I Am (Vivid Rose-Cream Active Chapter) */}
+            <div>
+              <div className="mb-2.5 flex items-center gap-2">
+                <span className="font-mono-num border border-[var(--rose-accent)] bg-[#fff0f6] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-widest text-[var(--rose-accent)]">
+                  PRESENT — Where I Am
+                </span>
+                <span className="font-hand text-lg text-[var(--rose-accent)]">currently unfolding</span>
+              </div>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                {PERSONAL_TIMELINE.filter((n) => n.era === 'present').map((node) => {
+                  const isOpen = openTimelineId === node.id;
+                  return (
+                    <button
+                      key={node.id}
+                      type="button"
+                      onClick={() => {
+                        journalAudio.playPaperRustle();
+                        setOpenTimelineId((prev) => (prev === node.id ? null : node.id));
+                      }}
+                      aria-expanded={isOpen}
+                      className={`border p-4 text-left transition-all active:scale-[0.98] cursor-pointer ${
+                        isOpen
+                          ? 'border-[var(--rose-accent)] bg-[#fff4f8] shadow-md -translate-y-0.5'
+                          : 'border-[#dfb8c8] bg-[#fffdf9] hover:border-[var(--rose-accent)] hover:-translate-y-0.5'
+                      }`}
+                    >
+                      <div className="font-mono-num text-[10px] font-semibold uppercase text-[var(--rose-accent)]">
+                        ✦ {node.step}
+                      </div>
+                      <div className="font-display mt-1 text-lg font-semibold leading-snug text-[var(--ink-plum)]">
+                        {node.title}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* ERA 3: FUTURE — Where I Hope to Go (Dreamy Translucent Lavender/Starlight Vellum) */}
+            <div>
+              <div className="mb-2.5 flex items-center gap-2">
+                <span className="font-mono-num border border-dashed border-[#8c72bd] bg-[#f4effc]/85 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-widest text-[#614a8f]">
+                  FUTURE — Where I Hope to Go
+                </span>
+                <span className="font-hand text-lg text-[#6f579e]">unwritten dreams &amp; horizons ✧</span>
+              </div>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                {PERSONAL_TIMELINE.filter((n) => n.era === 'future').map((node) => {
+                  const isOpen = openTimelineId === node.id;
+                  return (
+                    <button
+                      key={node.id}
+                      type="button"
+                      onClick={() => {
+                        journalAudio.playSparkle(3);
+                        setOpenTimelineId((prev) => (prev === node.id ? null : node.id));
+                      }}
+                      aria-expanded={isOpen}
+                      className={`border border-dashed p-4 text-left transition-all active:scale-[0.98] cursor-pointer ${
+                        isOpen
+                          ? 'border-[#8c72bd] bg-gradient-to-br from-[#f6f1fe]/95 to-[#fff5fa]/95 shadow-md -translate-y-0.5'
+                          : 'border-[#c5b5e2] bg-[#faf7ff]/75 hover:border-[#8c72bd] hover:-translate-y-0.5'
+                      }`}
+                    >
+                      <div className="font-mono-num text-[10px] font-semibold uppercase text-[#7b62ad]">
+                        ✧ {node.step} · Aspiring
+                      </div>
+                      <div className="font-display mt-1 text-lg italic font-semibold leading-snug text-[#3d2d57]">
+                        {node.title}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+
+          {openTimelineId && (
+            <div
+              key={openTimelineId}
+              className="torn-bottom-edge paper-lined mt-6 border border-dashed border-[var(--rose-accent)] p-5 shadow-sm animate-letter-unfold"
+            >
+              <div className="font-mono-num mb-1 text-[10px] font-semibold uppercase tracking-widest text-[var(--rose-accent)]">
+                {PERSONAL_TIMELINE.find((n) => n.id === openTimelineId)?.tag} ·{' '}
+                {PERSONAL_TIMELINE.find((n) => n.id === openTimelineId)?.step}
+              </div>
+              <p className="font-hand text-2xl leading-relaxed text-[#462734]">
+                {PERSONAL_TIMELINE.find((n) => n.id === openTimelineId)?.handwrittenNote}
+              </p>
+            </div>
+          )}
+        </section>
+      </RevealOnScroll>
+
+      {/* Handwritten Footer Quote */}
+      <p className="font-hand pt-2 text-center text-3xl text-[var(--rose-accent)]">
+        &ldquo;{ABOUT_ENTRIES.footnote}&rdquo;
+      </p>
+
+      {lightboxImage && (
+        <ScrapbookLightbox
+          src={lightboxImage.src}
+          alt={lightboxImage.caption}
+          caption={lightboxImage.caption}
+          onClose={() => setLightboxImage(null)}
+        />
+      )}
+    </div>
+  );
+};
