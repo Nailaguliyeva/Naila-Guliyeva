@@ -419,7 +419,7 @@ export const HobbiesPage: React.FC<HobbiesPageProps> = ({
 
         <div className="flex items-center gap-3">
           <img
-            src="/assets/aistudio/download_41ac2b45.jpg"
+            src="./assets/aistudio/download_41ac2b45.jpg"
             alt="If it makes you happy it doesn't have to make sense to others sticker"
             loading="lazy"
             className="pointer-events-none h-24 w-28 rotate-2 object-contain mix-blend-multiply drop-shadow-xs sm:h-28 sm:w-32"
@@ -465,8 +465,8 @@ export const HobbiesPage: React.FC<HobbiesPageProps> = ({
         <div className="space-y-5 animate-chapter-soft">
           <p className="max-w-3xl text-sm leading-relaxed text-[var(--ink-plum)]">
             {isAz
-              ? 'İngilis dilində YouTube videoları izləməkdən həqiqətən zövq alıram — bu, həm dinləmə bacarığımı gücləndirir, həm də adi mühazirələrdən kənarda tədris videolarını, texnologiya və elmi, eləcə də maraqlı faktları araşdırmağa imkan verir.'
-              : 'I genuinely enjoy watching YouTube videos in English—it strengthens my listening skills while letting me explore educational videos, technology and science, and surprising facts well beyond regular lectures.'}
+              ? 'İngilis dilində YouTube videoları izləmək dinləmə bacarıqlarımı inkişaf etdirməyə və paralel olaraq müxtəlif mövzular haqqında daha çox şey öyrənməyə kömək edir.'
+              : 'Watching English YouTube videos has helped me to foster my listening skills and learn more about random topics alongside.'}
           </p>
 
           <YouTubeCornerSection />
@@ -497,7 +497,7 @@ export const HobbiesPage: React.FC<HobbiesPageProps> = ({
 
             <div className="h-28 w-36 rotate-2 shrink-0 sm:h-32 sm:w-44">
               <img
-                src="/assets/aistudio/download__1__05e60b68.jpg"
+                src="./assets/aistudio/download__1__05e60b68.jpg"
                 alt="If Plan A didn't work. The alphabet has 25 more letters sticker"
                 loading="lazy"
                 className="pointer-events-none h-full w-full object-contain mix-blend-multiply drop-shadow-xs"
@@ -605,7 +605,7 @@ export const HobbiesPage: React.FC<HobbiesPageProps> = ({
             </div>
             <div className="flex items-center gap-3">
               <img
-                src="/assets/aistudio/831336412509853239_e546d1a7.jpg"
+                src="./assets/aistudio/831336412509853239_e546d1a7.jpg"
                 alt="Music is therapy sticker"
                 loading="lazy"
                 className="pointer-events-none h-16 w-44 -rotate-2 object-contain mix-blend-multiply drop-shadow-xs sm:h-20 sm:w-52"

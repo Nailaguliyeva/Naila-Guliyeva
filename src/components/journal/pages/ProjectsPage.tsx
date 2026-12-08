@@ -209,7 +209,7 @@ export const ProjectsPage: React.FC = () => {
             <div className="flex items-center gap-3">
               <div className="h-16 w-48 overflow-hidden -rotate-2 sm:h-20 sm:w-56">
                 <img
-                  src="/assets/aistudio/1141803311818796311_f198fa84.jpg"
+                  src="./assets/aistudio/1141803311818796311_f198fa84.jpg"
                   alt="caReeR magazine collage sticker"
                   loading="lazy"
                   className="pointer-events-none h-full w-full scale-110 object-cover object-center mix-blend-multiply"

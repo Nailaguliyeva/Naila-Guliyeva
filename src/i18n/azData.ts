@@ -131,14 +131,14 @@ export const AZ_TIMELINE: Record<
     title: 'Qəbul imtahanı nailiyyəti: 656.6 / 700',
     tag: 'Başlanğıc Nöqtəsi',
     handwrittenNote:
-      'Sakit axşamlarda çəkilən bütün zəhmət öz bəhrəsini verdi — Dövlət İmtahan Mərkəzi imtahanında 700 baldan 656.6 bal toplamaq irəliyə doğru yolumu açan dönüş nöqtəsi oldu.',
+      'DİM-dən maksimum bal toplamaq üçün gecəyarısına qədər oxuduğum vaxtları aydın xatırlayıram, çünki orta məktəbdən bəri ADA Universiteti mənim arzuladığım universitet idi.',
   },
   'tl-past-2': {
     step: 'Keçmiş · 02',
     title: 'ADA Universitetinə doğru yolum',
     tag: 'Başlanğıc Nöqtəsi',
     handwrittenNote:
-      'Maraq, ingilis dilində ünsiyyət və texnologiyanın hər gün bir araya gəldiyi universitet mühitinə daxil olmaq üçün əzmlə hazırlaşdığım günlər.',
+      'DİM-dən maksimum bal toplamaq üçün gecəyarısına qədər oxuduğum vaxtları aydın xatırlayıram, çünki orta məktəbdən bəri ADA Universiteti mənim arzuladığım universitet idi.',
   },
   'tl-present-1': {
     step: 'İndi · 03',
@@ -205,6 +205,7 @@ export const AZ_PROJECTS: Record<
     collaborativeLabel: string;
     shortDescription: string;
     myContributionPlaceholder: string;
+    whatILearnedPlaceholder?: string;
   }
 > = {
   'proj-logic-gates': {
@@ -239,23 +240,23 @@ export const AZ_PROJECTS: Record<
 export const AZ_PUZZLES: Record<string, { label: string; note: string }> = {
   'pz-logic': {
     label: 'Məntiq',
-    note: 'Cavabları mexaniki əzbərləmək əvəzinə səbəb və nəticəni addım-addım izləmək.',
+    note: 'Çoxlu təlimatları əzbərləmək əvəzinə gizli qanunauyğunluqları dərk etmək.',
   },
   'pz-problem': {
     label: 'Problem həlli',
-    note: 'Tanış olmayan çətinlikləri qanunauyğunluq aydınlaşana qədər sakit və həll edilə bilən hissələrə bölmək.',
+    note: 'Mürəkkəb anlayışları rahat başa düşülən hissələrə bölmək.',
   },
   'pz-critical': {
     label: 'Tənqidi düşüncə',
-    note: 'Bir qaydanı kor-koranə qəbul etmək əvəzinə "niyə məhz belə işləyir?" sualını vermək.',
+    note: 'Verilən məlumatı tənqidi şəkildə təhlil etmək.',
   },
   'pz-curiosity': {
     label: 'Maraq',
-    note: 'Sırf həqiqi heyranlıq yaratdığı üçün tədris proqramından kənar ideyaları araşdırmaq.',
+    note: 'Adi dərslərdən kənarda daha çox şey öyrənmək.',
   },
   'pz-creativity': {
     label: 'Yaradıcılıq',
-    note: 'Strukturlaşdırılmış düşüncəni səmimi və ifadəli vizual hekayəçiliklə birləşdirmək.',
+    note: 'Cəlbedici ideyalar fikirləşib tapmaq.',
   },
 };
 

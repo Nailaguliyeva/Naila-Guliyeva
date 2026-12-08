@@ -176,7 +176,7 @@ export const PERSONAL_TIMELINE: PersonalTimelineNode[] = [
     title: 'Entrance examination achievement: 656.6/700',
     tag: 'Where It Began',
     handwrittenNote:
-      'All those quiet evenings studying paid off—scoring 656.6 out of 700 through the State Examination Center became the turning point that opened my path forward.',
+      'I vividly remember my late night cramming to get the max point from SEC, because ADA University was my dream university since I was in high school.',
   },
   {
     id: 'tl-past-2',
@@ -185,7 +185,7 @@ export const PERSONAL_TIMELINE: PersonalTimelineNode[] = [
     title: 'My journey towards entering ADA University',
     tag: 'Where It Began',
     handwrittenNote:
-      'Preparing with determination to enter a university environment where curiosity, English communication, and technology come together every day.',
+      'I vividly remember my late night cramming to get the max point from SEC, because ADA University was my dream university since I was in high school.',
   },
 
   /* PRESENT — Where I Am */
@@ -412,27 +412,27 @@ export const MIND_PUZZLE_PIECES = [
   {
     id: 'pz-logic',
     label: 'Logic',
-    note: 'Following cause and effect step by step rather than memorizing answers mechanically.',
+    note: 'Grasping the hidden patterns instead of memorizing loads of instructions.',
   },
   {
     id: 'pz-problem',
     label: 'Problem-solving',
-    note: 'Breaking unfamiliar challenges into calm, solvable fragments until the pattern clicks.',
+    note: 'Breaking complex concepts into digestible parts.',
   },
   {
     id: 'pz-critical',
     label: 'Critical thinking',
-    note: 'Asking "why does it behave like this?" instead of taking a rule only at face value.',
+    note: 'Analyzing given information critically.',
   },
   {
     id: 'pz-curiosity',
     label: 'Curiosity',
-    note: 'Exploring ideas beyond the syllabus simply because they spark genuine wonder.',
+    note: 'Finding out more and more beyond usual classes.',
   },
   {
     id: 'pz-creativity',
     label: 'Creativity',
-    note: 'Weaving structured reasoning together with playful, expressive visual storytelling.',
+    note: 'Coming up with attractive ideas.',
   },
 ];
 

@@ -60,7 +60,7 @@ export const AboutPage: React.FC = () => {
             {/* Achievement Stamp + I.Win Star Sticker */}
             <div className="flex items-center gap-2.5">
               <img
-                src="/assets/aistudio/Motivational__I_Win__Red_Star_Aesthetic_Sticker_e04a4419.jpg"
+                src="./assets/aistudio/Motivational__I_Win__Red_Star_Aesthetic_Sticker_e04a4419.jpg"
                 alt="I.Win watercolor red star sticker"
                 loading="lazy"
                 className="pointer-events-none h-20 w-20 -rotate-6 object-contain mix-blend-multiply drop-shadow-xs sm:h-24 sm:w-24"
@@ -303,7 +303,7 @@ export const AboutPage: React.FC = () => {
             </div>
             <div className="flex items-center gap-3">
               <img
-                src="/assets/aistudio/Get_my_art_printed_on_awesome_products__Support_me__cdf6386c.jpg"
+                src="./assets/aistudio/Get_my_art_printed_on_awesome_products__Support_me__cdf6386c.jpg"
                 alt="Trust the process sticker"
                 loading="lazy"
                 className="pointer-events-none h-16 w-36 -rotate-2 object-contain mix-blend-multiply drop-shadow-xs sm:h-20 sm:w-44"

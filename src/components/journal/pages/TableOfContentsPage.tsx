@@ -63,7 +63,7 @@ export const TableOfContentsPage: React.FC<TableOfContentsPageProps> = ({
             </div>
 
             <img
-              src="/assets/aistudio/Elegant_Pink_Lily_Flower_Sticker_for_Scrapbooks_and_Phone_Cases_76659e3e.jpg"
+              src="./assets/aistudio/Elegant_Pink_Lily_Flower_Sticker_for_Scrapbooks_and_Phone_Cases_76659e3e.jpg"
               alt="Pink lily scrapbook flower sticker"
               loading="lazy"
               className="pointer-events-none h-32 w-32 shrink-0 rotate-6 object-contain mix-blend-multiply drop-shadow-[0_4px_10px_rgba(128,44,76,0.18)] sm:h-36 sm:w-36"
