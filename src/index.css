@@ -504,3 +504,70 @@ body {
     animation: none !important;
   }
 }
+
+/* Shared interaction polish: clear keyboard focus and calm, tactile index cards. */
+:where(button, a, input, textarea, select):focus-visible {
+  outline: 2px solid var(--rose-accent);
+  outline-offset: 3px;
+}
+
+.toc-chapter-link {
+  border: 1px solid rgba(217, 179, 195, 0.78);
+  border-radius: 0.8rem;
+  background: rgba(255, 253, 250, 0.78);
+  box-shadow: 0 2px 7px rgba(70, 32, 46, 0.045);
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease,
+    transform 180ms ease;
+}
+
+.toc-chapter-link:hover {
+  border-color: rgba(166, 52, 96, 0.48);
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 8px 18px rgba(70, 32, 46, 0.09);
+  transform: translateY(-1px);
+}
+
+.toc-chapter-number {
+  display: grid;
+  width: 2.35rem;
+  height: 2.35rem;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid rgba(166, 52, 96, 0.2);
+  border-radius: 9999px;
+  background: rgba(252, 236, 242, 0.9);
+}
+
+.toc-chapter-note {
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.toc-chapter-action {
+  display: inline-flex;
+  min-height: 2rem;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(166, 52, 96, 0.22);
+  border-radius: 9999px;
+  padding: 0.35rem 0.7rem;
+  background: rgba(252, 236, 242, 0.68);
+  white-space: nowrap;
+}
+
+.journal-progress-track {
+  display: grid;
+  width: 3rem;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  align-items: center;
+  gap: 3px;
+}
+
+.journal-progress-track > span {
+  display: block;
+  height: 4px;
+  border-radius: 9999px;
+  transition: background-color 220ms ease;
+}
