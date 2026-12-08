@@ -36,12 +36,13 @@ Everything you need to customize lives in **`src/data/journalData.ts`**:
   1. Create a free form at [https://formspree.io/](https://formspree.io/).
   2. Copy your endpoint URL (`https://formspree.io/f/xxxxxxxx`).
   3. Paste it into `SECRET_MESSAGE_CONFIG.formspreeEndpoint` inside `src/data/journalData.ts`.
+  4. The message form includes Formspree's `_gotcha` honeypot as an extra spam trap. It can filter simple bots, but it does not verify who sent a message or prevent every spam submission.
 
 ---
 
 ## Previewing & Publishing to GitHub Pages
 
-Website repository: [https://github.com/nailaguliyeva/nailaguliyeva.github.io](https://github.com/nailaguliyeva/nailaguliyeva.github.io)
+Source repository (deployed to GitHub Pages by this repository's workflow): [https://github.com/Nailaguliyeva/Naila-Guliyeva](https://github.com/Nailaguliyeva/Naila-Guliyeva)
 
 1. Install dependencies & preview locally:
    ```bash
