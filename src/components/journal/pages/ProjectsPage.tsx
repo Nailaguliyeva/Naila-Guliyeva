@@ -177,7 +177,7 @@ export const ProjectsPage: React.FC = () => {
               </div>
             </div>
 
-            {/* Editable Contribution & Reflection Sticky Paper */}
+            {/* Personal Contribution Sticky Paper */}
             <div className="paper-grid torn-bottom-edge space-y-2.5 border border-dashed border-[#cfa7b8] p-4 text-xs">
               <div>
                 <strong className="text-[var(--ink-plum)]">
@@ -189,16 +189,7 @@ export const ProjectsPage: React.FC = () => {
                     : activeProject.myContributionPlaceholder}
                 </p>
               </div>
-              <div className="border-t border-dotted border-[#d9b8c6] pt-2">
-                <strong className="text-[var(--ink-plum)]">
-                  {isAz ? 'Nə öyrəndim:' : 'What I Learned:'}
-                </strong>
-                <p className="mt-0.5 text-[var(--ink-soft)]">
-                  {isAz && activeAz
-                    ? activeAz.whatILearnedPlaceholder
-                    : activeProject.whatILearnedPlaceholder}
-                </p>
-              </div>
+
             </div>
           </div>
         </div>
