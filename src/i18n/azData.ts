@@ -205,7 +205,6 @@ export const AZ_PROJECTS: Record<
     collaborativeLabel: string;
     shortDescription: string;
     myContributionPlaceholder: string;
-    whatILearnedPlaceholder: string;
   }
 > = {
   'proj-logic-gates': {
@@ -214,8 +213,7 @@ export const AZ_PROJECTS: Record<
     shortDescription:
       'Rəqəmsal məntiq qapılarını və aparat davranışını araşdıran, komanda təqdimat videomuzda sənədləşdirilmiş birgə layihə.',
     myContributionPlaceholder:
-      '[Redaktə edilə bilən qeyd: Logic Gates layihəsində yığma, qoşulma və ya təqdimatda şəxsi rolunuzu burada əlavə edin.]',
-    whatILearnedPlaceholder:
+      "I built AND gate and explained NOT gate in the project video.",whatILearnedPlaceholder:
       '[Redaktə edilə bilən qeyd: Bu layihə zamanı Bul məntiqi və komanda işi barədə öyrəndiklərinizi burada əlavə edin.]',
   },
   'proj-hour-of-ai': {
@@ -224,8 +222,7 @@ export const AZ_PROJECTS: Record<
     shortDescription:
       'Öyrənənləri süni intellektin və hesablamanın əsas ideyaları ilə tanış edən birgə komanda təşəbbüsü.',
     myContributionPlaceholder:
-      '[Redaktə edilə bilən qeyd: Hour of AI sessiyasının planlaşdırılması və ya aparılmasında töhfənizi burada əlavə edin.]',
-    whatILearnedPlaceholder:
+      "Teaching,Preparation of lecture,creating of guidline",whatILearnedPlaceholder:
       '[Redaktə edilə bilən qeyd: Süni intellekt anlayışlarını başqaları ilə bölüşərkən əldə etdiyiniz təəssüratı qeyd edin.]',
   },
   'proj-robotics': {
@@ -234,8 +231,7 @@ export const AZ_PROJECTS: Record<
     shortDescription:
       'Fənn videomuzda sənədləşdirilmiş və nümayiş etdirilmiş birgə komanda robototexnika layihəsi.',
     myContributionPlaceholder:
-      '[Redaktə edilə bilən qeyd: Robototexnika layihəsini yığmaq, sınaqdan keçirmək və ya sənədləşdirməkdə rolunuzu burada qeyd edin.]',
-    whatILearnedPlaceholder:
+      "Explanation in the project video.",whatILearnedPlaceholder:
       '[Redaktə edilə bilən qeyd: Aparat nasazlıqlarını həll edərkən və komanda kimi işləyərkən kəşf etdiklərinizi yazın.]',
   },
 };
