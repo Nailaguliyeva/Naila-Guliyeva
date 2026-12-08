@@ -168,10 +168,8 @@ function createCoverSlotTexture(book: BookItem): THREE.CanvasTexture {
     if (line) ctx.fillText(line, canvas.width / 2, y);
 
     ctx.fillStyle = '#7b5263';
-    ctx.font = '500 17px monospace';
-    ctx.fillText('COVER PHOTO SLOT', canvas.width / 2, 488);
-    ctx.font = 'italic 16px Georgia, serif';
-    ctx.fillText('Drop photo in journalData.ts', canvas.width / 2, 520);
+    ctx.font = 'italic 18px Georgia, serif';
+    ctx.fillText('Personal Library Edition', canvas.width / 2, 496);
   }
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Play, ExternalLink, Pencil, Check, X } from 'lucide-react';
+import { Play, ExternalLink, X } from 'lucide-react';
 import { MY_YOUTUBE_CORNER, type YouTubeCornerItem } from '../../data/journalData';
 import { journalAudio } from '../../audio/journalAudio';
 import { useLanguage } from '../../i18n/LanguageContext';
@@ -7,48 +7,14 @@ import { useLanguage } from '../../i18n/LanguageContext';
 const TAPE_VARIANTS = ['washi-rose', 'washi-gold', 'washi-sage', 'washi-polka', 'washi-rose'];
 const CARD_TILTS = ['-rotate-1', 'rotate-1', '-rotate-2', 'rotate-1', '-rotate-1'];
 
-const DEFAULT_NOTE_AZ =
-  '[Redaktə edilə bilən qeyd: Bu videoda maraqlı tapdığınız və ya öyrəndiyiniz fikri src/data/journalData.ts faylında və ya burada yaza bilərsiniz.]';
-
 export const YouTubeCornerSection: React.FC = () => {
   const { isAz } = useLanguage();
   const [activeVideo, setActiveVideo] = useState<YouTubeCornerItem | null>(null);
-  const [customNotes, setCustomNotes] = useState<Record<string, string>>({});
-  const [editingId, setEditingId] = useState<string | null>(null);
-  const [draftNote, setDraftNote] = useState('');
   const [failedThumbIds, setFailedThumbIds] = useState<Record<string, boolean>>({});
-
-  const getDisplayNote = (video: YouTubeCornerItem) => {
-    if (customNotes[video.id]) return customNotes[video.id];
-    return isAz ? DEFAULT_NOTE_AZ : video.editableNote;
-  };
 
   const handleOpenVideo = (video: YouTubeCornerItem, idx: number) => {
     journalAudio.playSparkle(idx);
     setActiveVideo(video);
-  };
-
-  const startEditing = (video: YouTubeCornerItem) => {
-    setEditingId(video.id);
-    setDraftNote(getDisplayNote(video));
-  };
-
-  const saveEdit = (id: string) => {
-    journalAudio.playSparkle(2);
-    const trimmed = draftNote.trim();
-    if (trimmed) {
-      setCustomNotes((prev) => ({
-        ...prev,
-        [id]: trimmed,
-      }));
-    } else {
-      setCustomNotes((prev) => {
-        const next = { ...prev };
-        delete next[id];
-        return next;
-      });
-    }
-    setEditingId(null);
   };
 
   return (
@@ -140,7 +106,6 @@ export const YouTubeCornerSection: React.FC = () => {
       <div className="grid grid-cols-1 gap-7 md:grid-cols-2 lg:grid-cols-3">
         {MY_YOUTUBE_CORNER.map((video, idx) => {
           const isActive = activeVideo?.id === video.id;
-          const isEditing = editingId === video.id;
           const thumbBroken = failedThumbIds[video.id];
 
           return (
@@ -226,62 +191,6 @@ export const YouTubeCornerSection: React.FC = () => {
                     {video.title}
                   </h4>
                 </div>
-              </div>
-
-              {/* Short Editable Note Underneath Each Video */}
-              <div className="paper-lined mt-3 border border-dashed border-[#d9b8c6] p-3">
-                <div className="mb-1 flex items-center justify-between gap-2">
-                  <span className="font-mono-num text-[10px] font-semibold uppercase tracking-wider text-[var(--rose-accent)]">
-                    {isAz ? 'Nəyi maraqlı tapdım' : 'What I found interesting'}
-                  </span>
-                  {!isEditing && (
-                    <button
-                      type="button"
-                      onClick={() => startEditing(video)}
-                      className="inline-flex items-center gap-1 text-[11px] font-medium text-[var(--ink-soft)] hover:text-[var(--rose-accent)] cursor-pointer"
-                    >
-                      <Pencil className="h-3 w-3" aria-hidden="true" />
-                      <span>{isAz ? 'Qeydi redaktə et' : 'Edit note'}</span>
-                    </button>
-                  )}
-                </div>
-
-                {isEditing ? (
-                  <div className="space-y-2">
-                    <textarea
-                      rows={2}
-                      value={draftNote}
-                      onChange={(e) => setDraftNote(e.target.value)}
-                      placeholder={
-                        isAz
-                          ? 'Maraqlı tapdığınız və ya öyrəndiyiniz fikri yazın...'
-                          : 'Write what you found interesting or learned...'
-                      }
-                      className="w-full border border-[#d6b2c2] bg-white p-2 text-xs text-[var(--ink-plum)] focus:border-[var(--rose-accent)] focus:outline-none"
-                    />
-                    <div className="flex justify-end gap-2">
-                      <button
-                        type="button"
-                        onClick={() => setEditingId(null)}
-                        className="px-2 py-1 text-[11px] text-[var(--ink-soft)] hover:underline cursor-pointer"
-                      >
-                        {isAz ? 'Ləğv et' : 'Cancel'}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => saveEdit(video.id)}
-                        className="inline-flex items-center gap-1 bg-[var(--rose-accent)] px-2.5 py-1 text-[11px] font-semibold text-white cursor-pointer"
-                      >
-                        <Check className="h-3 w-3" aria-hidden="true" />
-                        <span>{isAz ? 'Yadda saxla' : 'Save note'}</span>
-                      </button>
-                    </div>
-                  </div>
-                ) : (
-                  <p className="font-hand text-lg leading-snug text-[#462734]">
-                    {getDisplayNote(video)}
-                  </p>
-                )}
               </div>
             </article>
           );

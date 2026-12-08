@@ -682,22 +682,6 @@ export const OceanGamePage: React.FC<OceanGamePageProps> = ({ onOpenSecretMessag
                   </p>
                 )}
 
-                {discovery.isPlaceholderNote && (
-                  <p className="mt-2 text-[11px] text-[var(--ink-soft)]">
-                    {isAz ? (
-                      <>
-                        Redaktə edilə bilən şəxsi qeyd:{' '}
-                        <code className="bg-[#f3e1c7] px-1">src/data/bottleQuotes.js</code>
-                      </>
-                    ) : (
-                      <>
-                        Editable personal slot in{' '}
-                        <code className="bg-[#f3e1c7] px-1">src/data/bottleQuotes.js</code>
-                      </>
-                    )}
-                  </p>
-                )}
-
                 {/* Required Interaction Buttons */}
                 <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5 border-t border-dashed border-[#d8ba95] pt-4">
                   {discovery.kind === 'blank' ? (

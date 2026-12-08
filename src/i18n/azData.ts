@@ -205,7 +205,6 @@ export const AZ_PROJECTS: Record<
     collaborativeLabel: string;
     shortDescription: string;
     myContributionPlaceholder: string;
-    whatILearnedPlaceholder?: string;
   }
 > = {
   'proj-logic-gates': {
@@ -214,8 +213,7 @@ export const AZ_PROJECTS: Record<
     shortDescription:
       'Rəqəmsal məntiq qapılarını və aparat davranışını araşdıran, komanda təqdimat videomuzda sənədləşdirilmiş birgə layihə.',
     myContributionPlaceholder:
-      "I built AND gate and explained NOT gate in the project video.",whatILearnedPlaceholder:
-      '[Redaktə edilə bilən qeyd: Bu layihə zamanı Bul məntiqi və komanda işi barədə öyrəndiklərinizi burada əlavə edin.]',
+      'Layihə videosunda AND məntiq qapısını qurdum və NOT qapısını izah etdim.',
   },
   'proj-hour-of-ai': {
     code: 'Dosye 02',
@@ -223,8 +221,7 @@ export const AZ_PROJECTS: Record<
     shortDescription:
       'Öyrənənləri süni intellektin və hesablamanın əsas ideyaları ilə tanış edən birgə komanda təşəbbüsü.',
     myContributionPlaceholder:
-      "Teaching,Preparation of lecture,creating of guidline",whatILearnedPlaceholder:
-      '[Redaktə edilə bilən qeyd: Süni intellekt anlayışlarını başqaları ilə bölüşərkən əldə etdiyiniz təəssüratı qeyd edin.]',
+      'Tədris, mühazirənin hazırlanması, təlimatın hazırlanması.',
   },
   'proj-robotics': {
     code: 'Dosye 03',
@@ -232,8 +229,7 @@ export const AZ_PROJECTS: Record<
     shortDescription:
       'Fənn videomuzda sənədləşdirilmiş və nümayiş etdirilmiş birgə komanda robototexnika layihəsi.',
     myContributionPlaceholder:
-      "Explanation in the project video.",whatILearnedPlaceholder:
-      '[Redaktə edilə bilən qeyd: Aparat nasazlıqlarını həll edərkən və komanda kimi işləyərkən kəşf etdiklərinizi yazın.]',
+      'Layihə videosunda əlavə izah verdim.',
   },
 };
 
@@ -549,11 +545,15 @@ export const AZ_BOTTLE_QUOTES: Record<string, { text: string; author: string }> 
 
 export const AZ_NAILA_THOUGHTS: Record<string, string> = {
   'naila-01':
-    '[Redaktə edilə bilən şəxsi fikir #1 — src/data/bottleQuotes.js faylında ziyarətçilər üçün səmimi qeyd yazın.]',
+    'Arxasınca qaçılacaq o qədər hobbi, izləniləcək filmlər, dinləniləcək mahnılar, oxunacaq kitablar və sonsuz məşğuliyyətlər var, amma insanlar yenə də qane olmur, sıxıldıqlarından şikayət edirlər.',
   'naila-02':
-    '[Redaktə edilə bilən şəxsi fikir #2 — xəyal qurmaq, oxumaq və ya böyümək haqqında sakit düşüncənizi bölüşün.]',
+    'Əgər mənim yaşadıqlarımdan keçməmisənsə, o zaman mənə həddindən artıq reaksiya verdiyimi deməyə haqqın yoxdur.',
   'naila-03':
-    '[Redaktə edilə bilən şəxsi fikir #3 — ilham gəldikcə başqa bir ürəkaçan mesaj əlavə edin.]',
+    'Özümü o qədər yorğun hiss edirəm ki, sanki axıdacaq göz yaşım, ayağa qalxmağa gücüm qalmayıb, amma kimin vecinədir, final imtahanlarım var.',
+  'naila-04':
+    'Bəlkə nə vaxtsa hər şey yaxşı olacaq.',
+  'naila-05':
+    'Yorğunluğum təslim olmaq üçün bəhanəm ola bilməz.',
 };
 
 export const AZ_WINDOW_SCENES: Record<

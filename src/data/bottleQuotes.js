@@ -263,26 +263,33 @@ export const BOTTLE_QUOTES = [
  * =============================================================================
  * PERSONAL SECTION — A LITTLE THOUGHT FROM NAILA ♡
  * =============================================================================
- * Replace these editable placeholders with your own genuine thoughts,
- * reminders, or notes to visitors inside `src/data/bottleQuotes.js`.
- * No personal memories have been invented here.
  */
 /** @type {Array<{ id: string, text: string, isPlaceholder: boolean }>} */
 export const NAILA_PERSONAL_THOUGHTS = [
   {
     id: 'naila-01',
-    text: '[Editable personal thought #1 — write a warm reflection or note to visitors inside src/data/bottleQuotes.js.]',
-    isPlaceholder: true,
+    text: 'So many hobbies to chase, movies to watch, songs to listen to, books to read and infinite activities, but human beings still are not satisfied yet, they complain about boredom.',
+    isPlaceholder: false,
   },
   {
     id: 'naila-02',
-    text: '[Editable personal thought #2 — share a quiet thought about dreaming, reading, or growing in src/data/bottleQuotes.js.]',
-    isPlaceholder: true,
+    text: "If you haven't gone through what I went through then you have no right to tell me that I'm overreacting.",
+    isPlaceholder: false,
   },
   {
     id: 'naila-03',
-    text: '[Editable personal thought #3 — add another heartfelt personal message here whenever you feel inspired.]',
-    isPlaceholder: true,
+    text: 'I feel exhausted as if I have left no tears to shed, no power to get up but who cares I have finals.',
+    isPlaceholder: false,
+  },
+  {
+    id: 'naila-04',
+    text: 'Maybe someday everything will be alright.',
+    isPlaceholder: false,
+  },
+  {
+    id: 'naila-05',
+    text: 'My exhaustion cannot be my excuse to give up.',
+    isPlaceholder: false,
   },
 ];
 

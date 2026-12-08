@@ -277,9 +277,8 @@ export interface UniversityProject {
   thumbnailObjectPos?: string;
   thumbnailAlt: string;
   shortDescription: string;
-  /* Editable placeholders — replace with your exact team contribution notes */
+  /* Personal team contribution notes */
   myContributionPlaceholder: string;
-  whatILearnedPlaceholder: string;
 }
 
 export const UNIVERSITY_PROJECTS: UniversityProject[] = [
@@ -296,9 +295,7 @@ export const UNIVERSITY_PROJECTS: UniversityProject[] = [
     shortDescription:
       'A collaborative team project exploring digital logic gates and hardware behavior, documented in our team presentation video.',
     myContributionPlaceholder:
-      '[Editable note: Add your personal role in building, wiring, or presenting the Logic Gates project here.]',
-    whatILearnedPlaceholder:
-      '[Editable note: Add what you learned about Boolean logic and teamwork during this project.]',
+      'Constructed the AND gate and explained the NOT gate in the project video.',
   },
   {
     id: 'proj-hour-of-ai',
@@ -314,9 +311,7 @@ export const UNIVERSITY_PROJECTS: UniversityProject[] = [
     shortDescription:
       'A collaborative team initiative introducing learners to core artificial intelligence and computing ideas.',
     myContributionPlaceholder:
-      '[Editable note: Add your specific contribution to planning or hosting the Hour of AI session here.]',
-    whatILearnedPlaceholder:
-      '[Editable note: Add your takeaway from sharing computing and AI concepts with others.]',
+      'Teaching, preparation of lecture, creating of guideline.',
   },
   {
     id: 'proj-robotics',
@@ -332,9 +327,7 @@ export const UNIVERSITY_PROJECTS: UniversityProject[] = [
     shortDescription:
       'A collaborative team robotics build documented and demonstrated in our course project video.',
     myContributionPlaceholder:
-      '[Editable note: Add your exact contribution to assembling, testing, or documenting the robotics project here.]',
-    whatILearnedPlaceholder:
-      '[Editable note: Add what you discovered while troubleshooting hardware and working as a team.]',
+      'Gave further explanation in the project video.',
   },
 ];
 
@@ -346,8 +339,6 @@ export interface YouTubeCornerItem {
   channelName: string;
   thumbnail: string;
   thumbnailFallback: string;
-  /* Editable note: describe what you found interesting or learned from this video */
-  editableNote: string;
 }
 
 export const MY_YOUTUBE_CORNER: YouTubeCornerItem[] = [
@@ -359,8 +350,6 @@ export const MY_YOUTUBE_CORNER: YouTubeCornerItem[] = [
     channelName: 'Lady of the Library',
     thumbnail: './assets/youtube/vHCsLr9kjqw.jpg',
     thumbnailFallback: 'https://i.ytimg.com/vi/vHCsLr9kjqw/hqdefault.jpg',
-    editableNote:
-      '[Editable note: Add what you found interesting or learned from this video in src/data/journalData.ts.]',
   },
   {
     id: 'yt-corner-2',
@@ -370,8 +359,6 @@ export const MY_YOUTUBE_CORNER: YouTubeCornerItem[] = [
     channelName: 'IBM Technology',
     thumbnail: './assets/youtube/q90cWKfItQU.jpg',
     thumbnailFallback: 'https://i.ytimg.com/vi/q90cWKfItQU/hqdefault.jpg',
-    editableNote:
-      '[Editable note: Add what you found interesting or learned from this video in src/data/journalData.ts.]',
   },
   {
     id: 'yt-corner-3',
@@ -381,8 +368,6 @@ export const MY_YOUTUBE_CORNER: YouTubeCornerItem[] = [
     channelName: 'falak',
     thumbnail: './assets/youtube/zyWAT3KtVpU.jpg',
     thumbnailFallback: 'https://i.ytimg.com/vi/zyWAT3KtVpU/hqdefault.jpg',
-    editableNote:
-      '[Editable note: Add what you found interesting or learned from this video in src/data/journalData.ts.]',
   },
   {
     id: 'yt-corner-4',
@@ -392,8 +377,6 @@ export const MY_YOUTUBE_CORNER: YouTubeCornerItem[] = [
     channelName: 'Aperture',
     thumbnail: './assets/youtube/jexg0umv_yo.jpg',
     thumbnailFallback: 'https://i.ytimg.com/vi/jexg0umv_yo/hqdefault.jpg',
-    editableNote:
-      '[Editable note: Add what you found interesting or learned from this video in src/data/journalData.ts.]',
   },
   {
     id: 'yt-corner-5',
@@ -403,8 +386,6 @@ export const MY_YOUTUBE_CORNER: YouTubeCornerItem[] = [
     channelName: 'Mel Robbins',
     thumbnail: './assets/youtube/duWUa9Md_tU.jpg',
     thumbnailFallback: 'https://i.ytimg.com/vi/duWUa9Md_tU/hqdefault.jpg',
-    editableNote:
-      '[Editable note: Add what you found interesting or learned from this video in src/data/journalData.ts.]',
   },
 ];
 

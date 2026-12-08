@@ -7,8 +7,6 @@ import {
   Disc3,
   ExternalLink,
   Music2,
-  Pencil,
-  Check,
 } from 'lucide-react';
 import {
   AUTHOR_HIDDEN_NOTES,
@@ -21,7 +19,6 @@ import { AZ_AUTHOR_NOTES, AZ_PUZZLES } from '../../../i18n/azData';
 import {
   fetchTrackLyrics,
   formatPlaybackTime,
-  parseLrcText,
   type TrackLyricsData,
 } from '../../../utils/lyricsSync';
 import { Bookshelf3D } from '../Bookshelf3D';
@@ -29,17 +26,6 @@ import { AuthorNoteSticker } from '../AuthorNoteSticker';
 import { YouTubeCornerSection } from '../YouTubeCornerSection';
 import { SignatureButterfly } from '../SignatureButterfly';
 import { RevealOnScroll } from '../RevealOnScroll';
-
-const CUSTOM_LRC_STORAGE_KEY = 'naila_custom_playlist_lrc_v1';
-
-function loadCustomLrcMap(): Record<string, string> {
-  try {
-    const raw = window.localStorage.getItem(CUSTOM_LRC_STORAGE_KEY);
-    return raw ? (JSON.parse(raw) as Record<string, string>) : {};
-  } catch {
-    return {};
-  }
-}
 
 type HobbyChapterTab = 'youtube' | 'mind' | 'bookshelf' | 'music';
 
@@ -74,9 +60,6 @@ export const HobbiesPage: React.FC<HobbiesPageProps> = ({
     plainLines: [],
   });
   const [lyricsLoading, setLyricsLoading] = useState(false);
-  const [customLrcMap, setCustomLrcMap] = useState<Record<string, string>>(() => loadCustomLrcMap());
-  const [editingLyrics, setEditingLyrics] = useState(false);
-  const [lrcDraft, setLrcDraft] = useState('');
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const embedIframeRef = useRef<HTMLIFrameElement | null>(null);
@@ -123,7 +106,6 @@ export const HobbiesPage: React.FC<HobbiesPageProps> = ({
     setTrackDuration(0);
     setAudioProgress(0);
     setPlayerNotice('');
-    setEditingLyrics(false);
     syncAnchorRef.current = { baseTime: 0, perfNow: performance.now(), receivedTick: false };
     if (audioRef.current) {
       audioRef.current.pause();
@@ -211,29 +193,9 @@ export const HobbiesPage: React.FC<HobbiesPageProps> = ({
     }
   }, [currentTime, trackDuration]);
 
-  // Fetch synced / plain lyrics for active track (or use custom saved LRC if provided)
+  // Fetch synced / plain lyrics for active track
   useEffect(() => {
     if (activeChapter !== 'music') return;
-
-    const savedCustom = customLrcMap[currentSong.id];
-    if (savedCustom !== undefined) {
-      const parsed = parseLrcText(savedCustom);
-      if (parsed.length > 0) {
-        setLyricsState({ status: 'synced', lines: parsed, plainLines: parsed.map((l) => l.text) });
-      } else {
-        const plain = savedCustom
-          .split(/\r?\n/)
-          .map((l) => l.trim())
-          .filter(Boolean);
-        setLyricsState({
-          status: plain.length > 0 ? 'plain' : 'unavailable',
-          lines: [],
-          plainLines: plain,
-        });
-      }
-      setLyricsLoading(false);
-      return;
-    }
 
     const controller = new AbortController();
     setLyricsLoading(true);
@@ -263,7 +225,7 @@ export const HobbiesPage: React.FC<HobbiesPageProps> = ({
       });
 
     return () => controller.abort();
-  }, [activeChapter, currentSong.id, currentSong.artist, currentSong.title, customLrcMap, trackDuration > 10 ? Math.round(trackDuration / 15) : 0]);
+  }, [activeChapter, currentSong.id, currentSong.artist, currentSong.title, trackDuration > 10 ? Math.round(trackDuration / 15) : 0]);
 
   const activeLyricIndex = useMemo(() => {
     if (lyricsState.status !== 'synced' || lyricsState.lines.length === 0) return -1;
@@ -314,24 +276,6 @@ export const HobbiesPage: React.FC<HobbiesPageProps> = ({
       sendYtCommand('playVideo', []);
       setIsPlayingAudio(true);
     }
-  };
-
-  const handleSaveCustomLyrics = () => {
-    const cleaned = lrcDraft.trim();
-    const next = { ...customLrcMap };
-    if (cleaned) {
-      next[currentSong.id] = cleaned;
-    } else {
-      delete next[currentSong.id];
-    }
-    setCustomLrcMap(next);
-    try {
-      window.localStorage.setItem(CUSTOM_LRC_STORAGE_KEY, JSON.stringify(next));
-    } catch {
-      // Ignore storage quota errors
-    }
-    setEditingLyrics(false);
-    journalAudio.playSparkle(2);
   };
 
   const handleTogglePlay = () => {
@@ -386,8 +330,8 @@ export const HobbiesPage: React.FC<HobbiesPageProps> = ({
     setIsPlayingAudio(false);
     setPlayerNotice(
       isAz
-        ? `Hələ «${song.artist} — ${song.title}» üçün audio fayl və ya rəsmi yerləşdirmə qoşulmayıb.`
-        : `No audio file or official embed is connected for "${song.artist} — ${song.title}" yet. Add an authorized audioSrc or embedUrl in src/data/journalData.ts to enable playback.`
+        ? `«${song.artist} — ${song.title}» hazırda əlçatan deyil.`
+        : `"${song.artist} — ${song.title}" is currently unavailable.`
     );
   };
 
@@ -807,16 +751,12 @@ export const HobbiesPage: React.FC<HobbiesPageProps> = ({
                           </span>
                           <span className="font-mono-num text-[10px]">
                             {isAz
-                              ? song.audioSrc
-                                ? 'Audio hazır'
-                                : song.embedUrl
-                                  ? 'YouTube hazır'
-                                  : 'Mənbə yeri'
-                              : song.audioSrc
-                                ? 'Audio ready'
-                                : song.embedUrl
-                                  ? 'YouTube ready'
-                                  : 'Source slot'}
+                              ? song.audioSrc || song.embedUrl
+                                ? 'YouTube hazır'
+                                : 'Hazır'
+                              : song.audioSrc || song.embedUrl
+                                ? 'YouTube ready'
+                                : 'Ready'}
                           </span>
                         </button>
                       </li>
@@ -834,118 +774,74 @@ export const HobbiesPage: React.FC<HobbiesPageProps> = ({
                       {isAz ? 'İzlənə Bilən Sözlər' : 'Trackable Lyrics'}
                     </span>
                   </div>
-                  <div className="flex items-center gap-3">
-                    {lyricsState.status === 'synced' && !editingLyrics && (
-                      <span className="font-mono-num text-[10px] text-[var(--ink-soft)]">
-                        {isAz ? 'Keçid üçün sətrə kliklə' : 'Click any line to seek'}
-                      </span>
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => {
-                        if (!editingLyrics) {
-                          const existing =
-                            customLrcMap[currentSong.id] ??
-                            (lyricsState.status === 'synced'
-                              ? lyricsState.lines
-                                  .map((l) => `[${formatPlaybackTime(l.time)}] ${l.text}`)
-                                  .join('\n')
-                              : lyricsState.plainLines.join('\n'));
-                          setLrcDraft(existing);
-                        }
-                        setEditingLyrics((prev) => !prev);
-                      }}
-                      className="inline-flex items-center gap-1 text-[11px] font-medium text-[var(--ink-soft)] hover:text-[var(--rose-accent)] cursor-pointer"
-                    >
-                      <Pencil className="h-3 w-3" aria-hidden="true" />
-                      <span>{editingLyrics ? (isAz ? 'Bağla' : 'Cancel') : (isAz ? 'LRC düzəlt' : 'Edit LRC')}</span>
-                    </button>
-                  </div>
+                  {lyricsState.status === 'synced' && (
+                    <span className="font-mono-num text-[10px] text-[var(--ink-soft)]">
+                      {isAz ? 'Keçid üçün sətrə kliklə' : 'Click any line to seek'}
+                    </span>
+                  )}
                 </div>
 
-                {editingLyrics ? (
-                  <div className="space-y-2">
-                    <textarea
-                      rows={6}
-                      value={lrcDraft}
-                      onChange={(e) => setLrcDraft(e.target.value)}
-                      placeholder="[00:12.00] First line..."
-                      className="w-full border border-[#d6b2c2] bg-white p-2.5 font-mono-num text-xs text-[var(--ink-plum)] focus:border-[var(--rose-accent)] focus:outline-none"
-                    />
-                    <div className="flex justify-end gap-2">
-                      <button
-                        type="button"
-                        onClick={handleSaveCustomLyrics}
-                        className="inline-flex items-center gap-1 bg-[var(--rose-accent)] px-3 py-1.5 text-xs font-semibold text-white cursor-pointer"
-                      >
-                        <Check className="h-3 w-3" aria-hidden="true" />
-                        <span>{isAz ? 'Sözləri yadda saxla' : 'Save lyrics'}</span>
-                      </button>
-                    </div>
-                  </div>
-                ) : (
-                  <div
-                    ref={lyricsScrollRef}
-                    className="relative max-h-[245px] overflow-y-auto border border-dotted border-[#d9b3c3] bg-white/55 px-3 py-2.5"
-                  >
-                    {lyricsLoading ? (
-                      <p className="py-8 text-center font-hand text-xl text-[var(--ink-soft)]">
-                        {isAz ? 'Mahnı sözləri yüklənir...' : 'Loading synced lyrics...'}
-                      </p>
-                    ) : lyricsState.status === 'synced' ? (
-                      <div className="space-y-1">
-                        {lyricsState.lines.map((line, i) => {
-                          const isActive = i === activeLyricIndex;
-                          const isPast = activeLyricIndex >= 0 && i < activeLyricIndex;
-                          return (
-                            <button
-                              key={`${line.time}-${i}`}
-                              ref={isActive ? activeLineRef : undefined}
-                              type="button"
-                              onClick={() => handleSeekToLyric(line.time)}
-                              className={`flex w-full items-baseline gap-2.5 px-2.5 py-1.5 text-left transition cursor-pointer ${
-                                isActive
-                                  ? 'bg-[#fff0f6] font-semibold text-[var(--rose-accent)] shadow-2xs'
-                                  : isPast
-                                    ? 'text-[var(--ink-soft)]/70 hover:bg-white/80 hover:text-[var(--ink-plum)]'
-                                    : 'text-[var(--ink-plum)]/85 hover:bg-white/80 hover:text-[var(--rose-accent)]'
+                <div
+                  ref={lyricsScrollRef}
+                  className="relative max-h-[245px] overflow-y-auto border border-dotted border-[#d9b3c3] bg-white/55 px-3 py-2.5"
+                >
+                  {lyricsLoading ? (
+                    <p className="py-8 text-center font-hand text-xl text-[var(--ink-soft)]">
+                      {isAz ? 'Mahnı sözləri yüklənir...' : 'Loading synced lyrics...'}
+                    </p>
+                  ) : lyricsState.status === 'synced' ? (
+                    <div className="space-y-1">
+                      {lyricsState.lines.map((line, i) => {
+                        const isActive = i === activeLyricIndex;
+                        const isPast = activeLyricIndex >= 0 && i < activeLyricIndex;
+                        return (
+                          <button
+                            key={`${line.time}-${i}`}
+                            ref={isActive ? activeLineRef : undefined}
+                            type="button"
+                            onClick={() => handleSeekToLyric(line.time)}
+                            className={`flex w-full items-baseline gap-2.5 px-2.5 py-1.5 text-left transition cursor-pointer ${
+                              isActive
+                                ? 'bg-[#fff0f6] font-semibold text-[var(--rose-accent)] shadow-2xs'
+                                : isPast
+                                  ? 'text-[var(--ink-soft)]/70 hover:bg-white/80 hover:text-[var(--ink-plum)]'
+                                  : 'text-[var(--ink-plum)]/85 hover:bg-white/80 hover:text-[var(--rose-accent)]'
+                            }`}
+                          >
+                            <span className="font-mono-num shrink-0 text-[10px] opacity-75">
+                              {formatPlaybackTime(line.time)}
+                            </span>
+                            <span
+                              className={`text-xs leading-snug ${
+                                isActive ? 'text-[13px]' : ''
                               }`}
                             >
-                              <span className="font-mono-num shrink-0 text-[10px] opacity-75">
-                                {formatPlaybackTime(line.time)}
-                              </span>
-                              <span
-                                className={`text-xs leading-snug ${
-                                  isActive ? 'text-[13px]' : ''
-                                }`}
-                              >
-                                {line.text}
-                              </span>
-                            </button>
-                          );
-                        })}
-                      </div>
-                    ) : lyricsState.status === 'plain' ? (
-                      <div className="space-y-1.5 py-1 text-xs leading-relaxed text-[var(--ink-plum)]">
-                        {lyricsState.plainLines.map((line, i) => (
-                          <p key={i}>{line}</p>
-                        ))}
-                      </div>
-                    ) : lyricsState.status === 'instrumental' ? (
-                      <p className="py-8 text-center font-hand text-xl text-[var(--ink-soft)]">
-                        {isAz
-                          ? 'İnstrumental əsər — sözsüz musiqi ♡'
-                          : 'Instrumental piece — no vocals ♡'}
-                      </p>
-                    ) : (
-                      <p className="py-8 text-center font-hand text-xl text-[var(--ink-soft)]">
-                        {isAz
-                          ? 'Bu trek üçün hazırda sinxron sözlər tapılmadı — «LRC düzəlt» ilə əlavə edə bilərsən.'
-                          : 'Synced lyrics unavailable right now—use "Edit LRC" to paste timestamps anytime.'}
-                      </p>
-                    )}
-                  </div>
-                )}
+                              {line.text}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  ) : lyricsState.status === 'plain' ? (
+                    <div className="space-y-1.5 py-1 text-xs leading-relaxed text-[var(--ink-plum)]">
+                      {lyricsState.plainLines.map((line, i) => (
+                        <p key={i}>{line}</p>
+                      ))}
+                    </div>
+                  ) : lyricsState.status === 'instrumental' ? (
+                    <p className="py-8 text-center font-hand text-xl text-[var(--ink-soft)]">
+                      {isAz
+                        ? 'İnstrumental əsər — sözsüz musiqi ♡'
+                        : 'Instrumental piece — no vocals ♡'}
+                    </p>
+                  ) : (
+                    <p className="py-8 text-center font-hand text-xl text-[var(--ink-soft)]">
+                      {isAz
+                        ? 'Bu trek üçün hazırda mahnı sözləri tapılmadı.'
+                        : 'Lyrics are not available for this track right now.'}
+                    </p>
+                  )}
+                </div>
               </div>
             </div>
           </div>
