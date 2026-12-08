@@ -116,3 +116,61 @@ As a first-year IT student at ADA University, I brought the visual concept, pers
 ├── server.ts                       # Express + Vite middleware server (default port 3000)
 ├── tsconfig.json                   # TypeScript configuration
 └── vite.config.ts                  # Vite config (base: './' and static src/assets copy hook)
+```
+
+---
+
+## Installation & Local Development
+
+### Prerequisites
+- **Node.js** (v20 recommended, matching the CI workflow)
+- **npm**
+
+### Setup & Available Scripts
+
+1. Clone the repository and move into the project folder:
+   ```bash
+   git clone https://github.com/Nailaguliyeva/Naila-Guliyeva.git
+   cd Naila-Guliyeva
+   ```
+
+2. Install dependencies:
+   ```bash
+   npm install
+   ```
+   *(If npm reports peer dependency conflicts in your environment, run `npm install --legacy-peer-deps`.)*
+
+3. Start the local development server (`tsx server.ts`, running Express with Vite middleware on `http://localhost:3000`):
+   ```bash
+   npm run dev
+   ```
+
+4. Additional scripts defined in `package.json`:
+   - **Type-check the project (`tsc --noEmit`):**
+     ```bash
+     npm run lint
+     ```
+   - **Build the static production bundle into `dist/`:**
+     ```bash
+     npm run build
+     ```
+   - **Preview the static build locally with Vite:**
+     ```bash
+     npm run preview
+     ```
+   - **Serve the built `dist/` folder via Express (`NODE_ENV=production`):**
+     ```bash
+     npm run start
+     ```
+
+---
+
+## Deployment on GitHub Pages
+
+The site is deployed automatically as a static bundle via **GitHub Actions** (`.github/workflows/deploy.yml`):
+
+1. Pushing to the `main` branch triggers the **Deploy to GitHub Pages** workflow on `ubuntu-latest` with Node.js 20.
+2. The workflow installs packages (`npm install --legacy-peer-deps`) and runs `npm run build`, outputting static files to `./dist`.
+3. `vite.config.ts` sets `base: './'` so asset URLs resolve cleanly under the `/Naila-Guliyeva/` GitHub Pages subpath, copies `src/assets/` into `dist/src/assets/`, and includes `.nojekyll` so static paths are served as-is.
+4. `actions/upload-pages-artifact@v3` and `actions/deploy-pages@v4` publish `./dist` directly to GitHub Pages.
+

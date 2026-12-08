@@ -36,13 +36,18 @@ export const ProjectsPage: React.FC = () => {
   return (
     <div className="journal-chapter-page space-y-8">
       <div className="journal-chapter-header flex flex-wrap items-center justify-between gap-4 border-b border-dashed border-[#d9b3c3] pb-3">
-        <div>
+        <div className="max-w-2xl">
           <span className="font-mono-num text-xs uppercase tracking-wider text-[var(--rose-accent)]">
             {isAz ? 'Fəsil 03 · Komanda Qovluq Arxivi' : 'Chapter 03 · Team Case-File Archive'}
           </span>
           <h2 className="font-display text-3xl font-semibold text-[var(--ink-plum)] sm:text-4xl">
             {isAz ? 'Universitet Layihələrim' : 'My University Projects'}
           </h2>
+          <p className="mt-1.5 text-sm leading-relaxed text-[var(--ink-soft)]">
+            {isAz
+              ? 'ADA Universitetində «İnformasiya Sistemlərinin Əsasları» dərsində komanda yoldaşlarımla üzərində işlədiyim bəzi layihələr bunlardır. Hər biri mənə rəqəmsal məntiqdən və robototexnikadan tutmuş başqalarına süni intellekti öyrətməyə qədər fərqli bir təcrübə qazandırdı. Buyurun, baxın!'
+              : "Here are some of the projects I've worked on with my teammates during Principles of Information Systems at ADA University. Each one introduced me to something different, from digital logic and robotics to teaching others about AI. Take a look!"}
+          </p>
         </div>
         <AuthorNoteSticker
           note={isAz ? AZ_AUTHOR_NOTES.projects : AUTHOR_HIDDEN_NOTES.projects}
@@ -83,8 +88,11 @@ export const ProjectsPage: React.FC = () => {
                 <h3 className="font-display text-2xl font-semibold text-[var(--ink-plum)]">
                   {proj.title}
                 </h3>
-                <p className="mt-1 text-xs font-medium text-[var(--ink-soft)]">
+                <p className="mt-1 text-xs font-medium text-[var(--rose-accent)]">
                   {isAz && azProj ? azProj.collaborativeLabel : proj.collaborativeLabel}
+                </p>
+                <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-[var(--ink-soft)]">
+                  {isAz && azProj ? azProj.shortDescription : proj.shortDescription}
                 </p>
               </div>
             </button>
@@ -227,8 +235,8 @@ export const ProjectsPage: React.FC = () => {
           </div>
           <p className="mt-1 text-sm text-[var(--ink-soft)]">
             {isAz
-              ? 'Gələcəkdə sərbəst şəkildə quracağım işlər, proqramlaşdırma tapşırıqları və ADA Universiteti layihələri üçün xüsusi jurnal vərəqi.'
-              : 'A dedicated journal strip for future independent builds, programming exercises, and ADA University projects yet to come.'}
+              ? 'Hələ öyrənirəm və qurmaq istədiyim çox şey var. Bu səhifə gələcək proqramlaşdırma təcrübələrimi, şəxsi layihələrimi və ADA-da olduğum müddətdə yaradacağım digər işləri əlavə edəcəyim yerdir.'
+              : "I'm still learning, and there are many things I want to build. This page is where I'll add my future programming experiments, personal projects, and other things I create during my time at ADA."}
           </p>
 
           {journeyNotes.length > 0 && (

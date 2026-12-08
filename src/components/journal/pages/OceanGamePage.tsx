@@ -375,13 +375,13 @@ export const OceanGamePage: React.FC<OceanGamePageProps> = ({ onOpenSecretMessag
         <div className="paper-vellum relative flex flex-col items-center border border-[#dfc1a5] p-6 text-center shadow-sm sm:p-8">
           <p className="font-display max-w-xl text-xl italic text-[var(--ink-plum)] sm:text-2xl">
             {isAz
-              ? 'Dəniz bu gecəyə hansı sözlərin aid olduğunu xatırlayır.'
-              : 'The sea remembers what words belong to tonight.'}
+              ? 'Rəng çarxını fırlat və okeanın sənə hansı şüşəni gətirdiyini gör'
+              : 'Spin the colour wheel and see which bottle the ocean brings you'}
           </p>
           <p className="font-hand mt-1 mb-6 text-xl text-[var(--ink-soft)]">
             {isAz
-              ? 'Sahilə rəngli şüşə qab çağırmaq üçün on iki rəngli minalanmış çarxı fırlat...'
-              : 'Spin the twelve-color enameled wheel to summon a tinted glass bottle ashore...'}
+              ? 'Hər şüşə kiçik bir mesaj daşıyır. Görək səni hansı tapacaq.'
+              : "Every bottle carries a little message. Let's see which one finds you."}
           </p>
 
           <div className="relative flex items-center justify-center">

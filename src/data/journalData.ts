@@ -293,7 +293,7 @@ export const UNIVERSITY_PROJECTS: UniversityProject[] = [
     thumbnailAspect: 'landscape',
     thumbnailAlt: 'Logic Gates collaborative hardware lab demonstration',
     shortDescription:
-      'A collaborative team project exploring digital logic gates and hardware behavior, documented in our team presentation video.',
+      'We worked together to build and test basic logic gates, including AND and NOT gates. It was interesting to see how the inputs and outputs we learned about actually worked in a physical circuit.',
     myContributionPlaceholder:
       'Constructed the AND gate and explained the NOT gate in the project video.',
   },
@@ -309,7 +309,7 @@ export const UNIVERSITY_PROJECTS: UniversityProject[] = [
     thumbnailObjectPos: 'object-center',
     thumbnailAlt: 'Project 2: Hour of AI Presented by Team 40 classroom photo',
     shortDescription:
-      'A collaborative team initiative introducing learners to core artificial intelligence and computing ideas.',
+      'Our team, Team 40, organised an Hour of AI session where we introduced students to computing and AI concepts through interactive activities. We prepared the lesson beforehand and worked together to make the session engaging for everyone.',
     myContributionPlaceholder:
       'Teaching, preparation of lecture, creating of guideline.',
   },
@@ -325,7 +325,7 @@ export const UNIVERSITY_PROJECTS: UniversityProject[] = [
     thumbnailObjectPos: 'object-[center_36%]',
     thumbnailAlt: 'Robotics collaborative team line-following robot on track',
     shortDescription:
-      'A collaborative team robotics build documented and demonstrated in our course project video.',
+      "For this project, our team built a robot that could follow a line on a track. We worked with the robot's physical components and sensors, then tested its movement. You can see our robot in action in the video.",
     myContributionPlaceholder:
       'Gave further explanation in the project video.',
   },

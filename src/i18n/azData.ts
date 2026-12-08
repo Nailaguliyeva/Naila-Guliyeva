@@ -211,7 +211,7 @@ export const AZ_PROJECTS: Record<
     code: 'Dosye 01',
     collaborativeLabel: 'Birgə Komanda Layihəsi',
     shortDescription:
-      'Rəqəmsal məntiq qapılarını və aparat davranışını araşdıran, komanda təqdimat videomuzda sənədləşdirilmiş birgə layihə.',
+      'AND və NOT qapıları da daxil olmaqla əsas məntiq qapılarını qurub sınaqdan keçirmək üçün birlikdə işlədik. Öyrəndiyimiz giriş və çıxışların fiziki sxemdə necə işlədiyini görmək çox maraqlı idi.',
     myContributionPlaceholder:
       'Layihə videosunda AND məntiq qapısını qurdum və NOT qapısını izah etdim.',
   },
@@ -219,7 +219,7 @@ export const AZ_PROJECTS: Record<
     code: 'Dosye 02',
     collaborativeLabel: 'Birgə Komanda Layihəsi',
     shortDescription:
-      'Öyrənənləri süni intellektin və hesablamanın əsas ideyaları ilə tanış edən birgə komanda təşəbbüsü.',
+      'Komandamız — Komanda 40 — şagirdlərə interaktiv fəaliyyətlər vasitəsilə hesablama və süni intellekt anlayışlarını tanıtdığımız «Hour of AI» dərsi təşkil etdi. Dərsi əvvəlcədən hazırladıq və hər kəs üçün maraqlı etmək üçün birlikdə çalışdıq.',
     myContributionPlaceholder:
       'Tədris, mühazirənin hazırlanması, təlimatın hazırlanması.',
   },
@@ -227,7 +227,7 @@ export const AZ_PROJECTS: Record<
     code: 'Dosye 03',
     collaborativeLabel: 'Birgə Komanda Layihəsi',
     shortDescription:
-      'Fənn videomuzda sənədləşdirilmiş və nümayiş etdirilmiş birgə komanda robototexnika layihəsi.',
+      'Bu layihə üçün komandamız trek üzərində xətti izləyə bilən bir robot qurdu. Robotun fiziki hissələri və sensorları üzərində işlədik, sonra isə hərəkətini sınaqdan keçirdik. Robotumuzu videoda iş başında görə bilərsiniz.',
     myContributionPlaceholder:
       'Layihə videosunda əlavə izah verdim.',
   },
