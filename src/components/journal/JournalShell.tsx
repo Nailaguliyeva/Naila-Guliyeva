@@ -351,7 +351,7 @@ export const JournalShell: React.FC<JournalShellProps> = ({
       />
 
       {/* Clean Single-Row Top Navigation Bar with Sound, Language Switcher, Intro & GitHub */}
-      <header className="mx-auto mb-6 flex max-w-6xl items-center justify-between gap-4 border-b border-[#d5aebf] bg-[#fff8f5]/82 px-4 py-3 backdrop-blur-md">
+      <header className="mx-auto mb-6 flex max-w-6xl items-center justify-between gap-4 rounded-xl border border-[#d5aebf] bg-[#fff8f5]/90 px-4 py-3 shadow-[0_8px_24px_rgba(95,39,60,0.06)] backdrop-blur-md">
         <button
           type="button"
           onClick={() => goToChapterId('toc')}
@@ -459,15 +459,21 @@ export const JournalShell: React.FC<JournalShellProps> = ({
         <div className="flex items-center gap-3">
           <div className="border border-dashed border-[#cfa4b6] bg-[#fff9f7]/85 px-3.5 py-2 shadow-xs">
             <div className="flex items-center gap-2">
-              <div className="flex items-center gap-1" aria-hidden="true">
+              <div
+                className="journal-progress-track"
+                role="progressbar"
+                aria-label={isAz ? 'Kəşf edilmiş fəsillər' : 'Chapter discovery'}
+                aria-valuemin={0}
+                aria-valuemax={EXPLORABLE_CHAPTER_IDS.length}
+                aria-valuenow={discoveredCount}
+              >
                 {EXPLORABLE_CHAPTER_IDS.map((id) => {
                   const visited = visitedChapters.includes(id);
                   return (
                     <span
                       key={id}
-                      className={`inline-block h-2 w-2 rounded-full transition-colors ${
-                        visited ? 'bg-[var(--rose-accent)]' : 'bg-[#dfc1cd]'
-                      }`}
+                      aria-hidden="true"
+                      className={visited ? 'bg-[var(--rose-accent)]' : 'bg-[#dfc1cd]'}
                     />
                   );
                 })}
