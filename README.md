@@ -12,7 +12,7 @@ An immersive, maximalist pink digital scrapbook journal created by **Naila Guliy
 2. **Physical Pink Scrapbook Journal:** Leather hardcover with stitched rose-gold seam and brass corners, clickable satin **ribbon bookmark**, realistic 3D page-turning animations, desktop **sparkle cursor trail**, torn paper edges, patterned washi tape, peelable author note stickers, Polaroid lightbox, and keyboard (`←` / `→`) navigation.
 3. **Chapter 01 — Home:** Taped Polaroid portrait (clickable lightbox), handwritten SVG signature, interactive **hanging vintage Edison bulb** with brass pull chain lighting up the spread, torn-vellum welcome quote, and interactive folded welcome envelope.
 4. **Chapter 02 — About Me:** Four distinct scrapbook spreads (*Who am I?* with `656.6/700` ink stamp & AI buddies sketch, *My personality* dual mood collage, *What I value* taped index slips, *My dreams* globe & airmail postcard flat-lay) plus an interactive 4-milestone **Personal Timeline**.
-5. **Chapter 03 — My University Projects:** Interactive manila case-file folders for **Logic Gates**, **Hour of AI**, and **Robotics** with embedded YouTube videos, direct YouTube links, editable contribution/reflection slips, and **My Learning Journey**.
+5. **Chapter 03 — My University Projects:** Interactive manila case-file folders for **Logic Gates**, **Hour of AI**, and **Robotics** with embedded YouTube videos, direct YouTube links, editable personal contribution slips, and **My Learning Journey**.
 6. **Chapter 04 — Hobbies and Interests:**
    - **Beyond the Classroom:** Rose-gold laptop English YouTube video shelf
    - **Analytical Mind:** Interactive puzzle pieces (*"I'd rather figure it out than memorize it."*)
@@ -30,7 +30,7 @@ Everything you need to customize lives in **`src/data/journalData.ts`**:
 - **Your Photos:** Place images in `public/assets/` and update `PROFILE.portraitPrimary` (e.g. `'./assets/my-photo.jpg'`).
 - **Real Book Covers:** Place cover photographs in `public/assets/books/` (for example `public/assets/books/no-26.jpg`) and paste the path into `coverImage` on each book inside `BOOK_COLLECTION`.
 - **Music Audio / Embeds:** Paste your authorized `.mp3` path into `audioSrc` or an official Spotify/YouTube embed URL into `embedUrl` inside `MUSIC_PLAYLIST`.
-- **University Project Reflections:** Edit `myContributionPlaceholder` and `whatILearnedPlaceholder` inside `UNIVERSITY_PROJECTS`.
+- **University Project Contributions:** Edit `myContributionPlaceholder` inside `UNIVERSITY_PROJECTS`.
 - **Ocean Bottle Quotations:** Add, edit, or remove your literary quotations and author attributions inside **`src/data/bottleQuotes.js`**.
 - **Secret Message Delivery (Formspree):**
   1. Create a free form at [https://formspree.io/](https://formspree.io/).
