@@ -450,26 +450,38 @@ body {
   animation: spinSlow 6s linear infinite;
 }
 
-@keyframes realZoomIn {
-  0% {
-    opacity: 0;
-    transform: scale(0.84);
-    text-shadow: 0 0 10px rgba(255, 224, 178, 0.25);
-  }
-  38% {
+@keyframes caretBlink {
+  0%,
+  45% {
     opacity: 1;
-    transform: scale(1.22);
-    text-shadow: 0 0 38px rgba(255, 214, 229, 0.95), 0 0 80px rgba(255, 219, 148, 0.8);
+  }
+  50%,
+  95% {
+    opacity: 0.08;
   }
   100% {
-    opacity: 0;
-    transform: scale(7);
-    text-shadow: 0 0 110px rgba(255, 255, 255, 1);
+    opacity: 1;
   }
 }
 
-.animate-real-zoom {
-  animation: realZoomIn 3.1s cubic-bezier(0.35, 0, 0.25, 1) forwards;
+.animate-caret-blink {
+  animation: caretBlink 0.95s ease-in-out infinite;
+}
+
+@keyframes sunbeamBreathe {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(1) rotate(0deg);
+  }
+  50% {
+    opacity: 0.72;
+    transform: scale(1.06) rotate(2deg);
+  }
+}
+
+.animate-sunbeam-breathe {
+  animation: sunbeamBreathe 7s ease-in-out infinite;
 }
 
 /* Custom subtle desktop sparkle cursor helper (touch devices keep native cursor) */
@@ -500,7 +512,8 @@ body {
   .animate-journal-close,
   .animate-vinyl-spin,
   .eq-bar,
-  .animate-real-zoom {
+  .animate-caret-blink,
+  .animate-sunbeam-breathe {
     animation: none !important;
   }
 }

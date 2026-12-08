@@ -63,7 +63,7 @@ export const AboutPage: React.FC = () => {
                 src="/assets/aistudio/Motivational__I_Win__Red_Star_Aesthetic_Sticker_e04a4419.jpg"
                 alt="I.Win watercolor red star sticker"
                 loading="lazy"
-                className="pointer-events-none h-14 w-14 -rotate-6 object-contain mix-blend-multiply drop-shadow-xs"
+                className="pointer-events-none h-20 w-20 -rotate-6 object-contain mix-blend-multiply drop-shadow-xs sm:h-24 sm:w-24"
               />
               <div className="-rotate-3 border-2 border-double border-[var(--rose-accent)] bg-[#fff5f8] px-4 py-1.5 text-center shadow-xs">
                 <div className="font-mono-num text-sm font-bold tracking-wider text-[var(--rose-accent)]">
@@ -306,7 +306,7 @@ export const AboutPage: React.FC = () => {
                 src="/assets/aistudio/Get_my_art_printed_on_awesome_products__Support_me__cdf6386c.jpg"
                 alt="Trust the process sticker"
                 loading="lazy"
-                className="pointer-events-none h-12 w-28 -rotate-2 object-contain mix-blend-multiply drop-shadow-xs sm:h-14 sm:w-32"
+                className="pointer-events-none h-16 w-36 -rotate-2 object-contain mix-blend-multiply drop-shadow-xs sm:h-20 sm:w-44"
               />
               <span className="font-hand text-xl text-[var(--rose-accent)]">
                 {isAz ? 'Oxumaq üçün istənilən daşa kliklə' : 'Click any chapter stone to read inside'}

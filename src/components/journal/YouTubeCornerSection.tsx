@@ -54,7 +54,7 @@ export const YouTubeCornerSection: React.FC = () => {
   return (
     <section
       aria-labelledby="youtube-corner-heading"
-      className="paper-vellum relative mt-10 border border-[#dec1a3] p-5 shadow-md sm:p-7"
+      className="paper-vellum relative mt-4 border border-[#dec1a3] p-5 shadow-md sm:p-7"
     >
       {/* Decorative Corner Washi Strip */}
       <div

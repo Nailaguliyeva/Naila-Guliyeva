@@ -207,7 +207,7 @@ export const ProjectsPage: React.FC = () => {
               {isAz ? 'Öyrənmə Yolculuğum' : 'My Learning Journey'}
             </h3>
             <div className="flex items-center gap-3">
-              <div className="h-12 w-36 overflow-hidden -rotate-2">
+              <div className="h-16 w-48 overflow-hidden -rotate-2 sm:h-20 sm:w-56">
                 <img
                   src="/assets/aistudio/1141803311818796311_f198fa84.jpg"
                   alt="caReeR magazine collage sticker"

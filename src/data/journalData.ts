@@ -85,8 +85,8 @@ export const JOURNAL_CHAPTERS: ChapterMeta[] = [
 ];
 
 export const SCENE_ASSETS = {
-  nightBeach: './src/assets/images/intro_sunset_1.jpg',
-  goldenBedroom: './src/assets/images/intro_sunset_2.jpg',
+  nightBeach: './src/assets/images/intro_starlit_shore_1796739424259.jpg',
+  goldenBedroom: './src/assets/images/intro_dreamy_morning_1796739424990.jpg',
   oceanShore: './src/assets/images/ocean_shore_horizon_1796654171663.jpg',
   pressedFlowers: './src/assets/images/scrapbook_pressed_flowers_1796654171153.jpg',
   abroadPostcard: './src/assets/images/about_abroad_postcard_1796654179008.jpg',
@@ -106,8 +106,8 @@ export const PROFILE = {
   polaroidCaption: 'Naila · ADA University ♡',
   foldedWelcomeNote:
     "Dear reader, thank you for exploring my inner world! Don't forget to pull the chain to light up your space, take a look at my interactive 3D shelf, and drop a secret message in the cute little envelope before you leave.",
-  githubUrl: 'https://github.com/nailaguliyeva',
-  githubRepoUrl: 'https://github.com/nailaguliyeva/nailaguliyeva.github.io',
+  githubUrl: 'https://github.com/Nailaguliyeva',
+  githubRepoUrl: 'https://github.com/Nailaguliyeva/Naila-Guliyeva',
 };
 
 export type TimelineEra = 'past' | 'present' | 'future';
@@ -277,7 +277,9 @@ export interface UniversityProject {
   thumbnailObjectPos?: string;
   thumbnailAlt: string;
   shortDescription: string;
+  /* Editable placeholders — replace with your exact team contribution notes */
   myContributionPlaceholder: string;
+  whatILearnedPlaceholder: string;
 }
 
 export const UNIVERSITY_PROJECTS: UniversityProject[] = [
@@ -294,7 +296,8 @@ export const UNIVERSITY_PROJECTS: UniversityProject[] = [
     shortDescription:
       'A collaborative team project exploring digital logic gates and hardware behavior, documented in our team presentation video.',
     myContributionPlaceholder:
-      "I built AND gate and explained NOT gate in the project video.",whatILearnedPlaceholder:
+      '[Editable note: Add your personal role in building, wiring, or presenting the Logic Gates project here.]',
+    whatILearnedPlaceholder:
       '[Editable note: Add what you learned about Boolean logic and teamwork during this project.]',
   },
   {
@@ -311,7 +314,8 @@ export const UNIVERSITY_PROJECTS: UniversityProject[] = [
     shortDescription:
       'A collaborative team initiative introducing learners to core artificial intelligence and computing ideas.',
     myContributionPlaceholder:
-      "Teaching,Preparation of lecture,creating of guidline",whatILearnedPlaceholder:
+      '[Editable note: Add your specific contribution to planning or hosting the Hour of AI session here.]',
+    whatILearnedPlaceholder:
       '[Editable note: Add your takeaway from sharing computing and AI concepts with others.]',
   },
   {
@@ -328,43 +332,9 @@ export const UNIVERSITY_PROJECTS: UniversityProject[] = [
     shortDescription:
       'A collaborative team robotics build documented and demonstrated in our course project video.',
     myContributionPlaceholder:
-      "Explanation in the project video.",whatILearnedPlaceholder:
+      '[Editable note: Add your exact contribution to assembling, testing, or documenting the robotics project here.]',
+    whatILearnedPlaceholder:
       '[Editable note: Add what you discovered while troubleshooting hardware and working as a team.]',
-  },
-];
-
-export interface LearningVideoSlot {
-  id: string;
-  category: 'Educational videos' | 'Technology and science' | 'Interesting facts';
-  title: string;
-  duration: string;
-  whyIWatch: string;
-}
-
-export const YOUTUBE_LEARNING_LIBRARY: LearningVideoSlot[] = [
-  {
-    id: 'vid-1',
-    category: 'Educational videos',
-    title: 'How Visual Explanations Make Big Concepts Click',
-    duration: '14:20',
-    whyIWatch:
-      'Helps me practice English listening comprehension while breaking complex subjects into intuitive stories.',
-  },
-  {
-    id: 'vid-2',
-    category: 'Technology and science',
-    title: 'From Transistors to Interactive Digital Worlds',
-    duration: '11:05',
-    whyIWatch:
-      'Connects my ADA University coursework directly to real hardware, software curiosity, and modern science.',
-  },
-  {
-    id: 'vid-3',
-    category: 'Interesting facts',
-    title: 'Unexpected Discoveries Behind Everyday Technology',
-    duration: '09:45',
-    whyIWatch:
-      'Reminds me that asking small curious questions outside class often sparks the most memorable ideas.',
   },
 ];
 

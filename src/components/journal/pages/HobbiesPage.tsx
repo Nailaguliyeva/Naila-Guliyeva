@@ -1,19 +1,45 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { Play, Pause, SkipBack, SkipForward, Disc3, ExternalLink } from 'lucide-react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  Play,
+  Pause,
+  SkipBack,
+  SkipForward,
+  Disc3,
+  ExternalLink,
+  Music2,
+  Pencil,
+  Check,
+} from 'lucide-react';
 import {
   AUTHOR_HIDDEN_NOTES,
   MIND_PUZZLE_PIECES,
   MUSIC_PLAYLIST,
-  YOUTUBE_LEARNING_LIBRARY,
 } from '../../../data/journalData';
 import { journalAudio } from '../../../audio/journalAudio';
 import { useLanguage } from '../../../i18n/LanguageContext';
-import { AZ_AUTHOR_NOTES, AZ_LEARNING_SLOTS, AZ_PUZZLES } from '../../../i18n/azData';
+import { AZ_AUTHOR_NOTES, AZ_PUZZLES } from '../../../i18n/azData';
+import {
+  fetchTrackLyrics,
+  formatPlaybackTime,
+  parseLrcText,
+  type TrackLyricsData,
+} from '../../../utils/lyricsSync';
 import { Bookshelf3D } from '../Bookshelf3D';
 import { AuthorNoteSticker } from '../AuthorNoteSticker';
 import { YouTubeCornerSection } from '../YouTubeCornerSection';
-import { RevealOnScroll } from '../RevealOnScroll';
 import { SignatureButterfly } from '../SignatureButterfly';
+import { RevealOnScroll } from '../RevealOnScroll';
+
+const CUSTOM_LRC_STORAGE_KEY = 'naila_custom_playlist_lrc_v1';
+
+function loadCustomLrcMap(): Record<string, string> {
+  try {
+    const raw = window.localStorage.getItem(CUSTOM_LRC_STORAGE_KEY);
+    return raw ? (JSON.parse(raw) as Record<string, string>) : {};
+  } catch {
+    return {};
+  }
+}
 
 type HobbyChapterTab = 'youtube' | 'mind' | 'bookshelf' | 'music';
 
@@ -33,35 +59,280 @@ export const HobbiesPage: React.FC<HobbiesPageProps> = ({
     onBookshelfActiveChange?.(activeChapter === 'bookshelf');
     return () => onBookshelfActiveChange?.(false);
   }, [activeChapter, onBookshelfActiveChange]);
-  const [selectedVideoId, setSelectedVideoId] = useState(YOUTUBE_LEARNING_LIBRARY[0].id);
   const [selectedPuzzleId, setSelectedPuzzleId] = useState(MIND_PUZZLE_PIECES[0].id);
 
-  // Vintage Pink Vinyl Player State (strictly manual play; zero fake audio)
+  // Vintage Pink Vinyl Player + Trackable Lyrics State (strictly manual play; zero fake audio)
   const [songIndex, setSongIndex] = useState(0);
   const [isPlayingAudio, setIsPlayingAudio] = useState(false);
+  const [currentTime, setCurrentTime] = useState(0);
+  const [trackDuration, setTrackDuration] = useState(0);
   const [audioProgress, setAudioProgress] = useState(0);
   const [playerNotice, setPlayerNotice] = useState<string>('');
+  const [lyricsState, setLyricsState] = useState<TrackLyricsData>({
+    status: 'unavailable',
+    lines: [],
+    plainLines: [],
+  });
+  const [lyricsLoading, setLyricsLoading] = useState(false);
+  const [customLrcMap, setCustomLrcMap] = useState<Record<string, string>>(() => loadCustomLrcMap());
+  const [editingLyrics, setEditingLyrics] = useState(false);
+  const [lrcDraft, setLrcDraft] = useState('');
+
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const embedIframeRef = useRef<HTMLIFrameElement | null>(null);
+  const syncAnchorRef = useRef<{ baseTime: number; perfNow: number; receivedTick: boolean }>({
+    baseTime: 0,
+    perfNow: 0,
+    receivedTick: false,
+  });
+  const lyricsScrollRef = useRef<HTMLDivElement | null>(null);
+  const activeLineRef = useRef<HTMLButtonElement | null>(null);
 
   const currentSong = MUSIC_PLAYLIST[songIndex];
-  const selectedVideo =
-    YOUTUBE_LEARNING_LIBRARY.find((v) => v.id === selectedVideoId) ||
-    YOUTUBE_LEARNING_LIBRARY[0];
-  const selectedVideoAz = AZ_LEARNING_SLOTS[selectedVideo.id];
   const selectedPuzzle =
     MIND_PUZZLE_PIECES.find((p) => p.id === selectedPuzzleId) || MIND_PUZZLE_PIECES[0];
   const selectedPuzzleAz = AZ_PUZZLES[selectedPuzzle.id];
 
+  const embedSrcWithOrigin = useMemo(() => {
+    if (!currentSong.embedUrl) return undefined;
+    if (typeof window === 'undefined') return currentSong.embedUrl;
+    const sep = currentSong.embedUrl.includes('?') ? '&' : '?';
+    return `${currentSong.embedUrl}${sep}origin=${encodeURIComponent(window.location.origin)}`;
+  }, [currentSong.embedUrl]);
+
+  const sendYtCommand = (func: string, args: unknown[] = []) => {
+    if (!embedIframeRef.current?.contentWindow) return;
+    embedIframeRef.current.contentWindow.postMessage(
+      JSON.stringify({ event: 'command', func, args }),
+      '*'
+    );
+  };
+
+  const registerYtHandshake = () => {
+    if (!embedIframeRef.current?.contentWindow) return;
+    embedIframeRef.current.contentWindow.postMessage(
+      JSON.stringify({ event: 'listening', id: 1, channel: 'widget' }),
+      '*'
+    );
+    sendYtCommand('addEventListener', ['onStateChange']);
+  };
+
   useEffect(() => {
     setIsPlayingAudio(false);
+    setCurrentTime(0);
+    setTrackDuration(0);
     setAudioProgress(0);
     setPlayerNotice('');
+    setEditingLyrics(false);
+    syncAnchorRef.current = { baseTime: 0, perfNow: performance.now(), receivedTick: false };
     if (audioRef.current) {
       audioRef.current.pause();
       audioRef.current.currentTime = 0;
     }
   }, [songIndex]);
+
+  // Listen to YouTube IFrame API infoDelivery updates for live playback time & duration
+  useEffect(() => {
+    if (activeChapter !== 'music') return;
+
+    const handleYtMessage = (event: MessageEvent) => {
+      if (
+        event.origin !== 'https://www.youtube-nocookie.com' &&
+        event.origin !== 'https://www.youtube.com'
+      ) {
+        return;
+      }
+      let payload: {
+        event?: string;
+        info?: {
+          currentTime?: number;
+          duration?: number;
+          playerState?: number;
+        };
+      };
+      try {
+        payload = typeof event.data === 'string' ? JSON.parse(event.data) : event.data;
+      } catch {
+        return;
+      }
+      if (!payload || typeof payload !== 'object' || !payload.info) return;
+
+      const { currentTime: ytTime, duration: ytDuration, playerState } = payload.info;
+      if (typeof ytDuration === 'number' && ytDuration > 0) {
+        setTrackDuration(ytDuration);
+      }
+      if (typeof ytTime === 'number' && Number.isFinite(ytTime)) {
+        syncAnchorRef.current = {
+          baseTime: ytTime,
+          perfNow: performance.now(),
+          receivedTick: true,
+        };
+        setCurrentTime(ytTime);
+      }
+      if (typeof playerState === 'number') {
+        if (playerState === 1) {
+          syncAnchorRef.current.perfNow = performance.now();
+          setIsPlayingAudio(true);
+        } else if (playerState === 2 || playerState === 0) {
+          setIsPlayingAudio(false);
+        }
+      }
+    };
+
+    window.addEventListener('message', handleYtMessage);
+    const t1 = window.setTimeout(registerYtHandshake, 650);
+    const t2 = window.setTimeout(registerYtHandshake, 1600);
+    return () => {
+      window.removeEventListener('message', handleYtMessage);
+      window.clearTimeout(t1);
+      window.clearTimeout(t2);
+    };
+  }, [activeChapter, currentSong.id]);
+
+  // Smoothly interpolate playback seconds between YouTube ticks so active lyric stays exact
+  useEffect(() => {
+    if (!isPlayingAudio || activeChapter !== 'music') return;
+    if (currentSong.audioSrc && audioRef.current) return;
+
+    const id = window.setInterval(() => {
+      const anchor = syncAnchorRef.current;
+      const elapsed = (performance.now() - anchor.perfNow) / 1000;
+      const nextTime = anchor.baseTime + elapsed;
+      setCurrentTime(nextTime);
+    }, 120);
+
+    return () => window.clearInterval(id);
+  }, [isPlayingAudio, activeChapter, currentSong.audioSrc]);
+
+  // Keep progress bar synced with currentTime & trackDuration
+  useEffect(() => {
+    if (trackDuration > 0) {
+      setAudioProgress(Math.min(100, Math.max(0, (currentTime / trackDuration) * 100)));
+    }
+  }, [currentTime, trackDuration]);
+
+  // Fetch synced / plain lyrics for active track (or use custom saved LRC if provided)
+  useEffect(() => {
+    if (activeChapter !== 'music') return;
+
+    const savedCustom = customLrcMap[currentSong.id];
+    if (savedCustom !== undefined) {
+      const parsed = parseLrcText(savedCustom);
+      if (parsed.length > 0) {
+        setLyricsState({ status: 'synced', lines: parsed, plainLines: parsed.map((l) => l.text) });
+      } else {
+        const plain = savedCustom
+          .split(/\r?\n/)
+          .map((l) => l.trim())
+          .filter(Boolean);
+        setLyricsState({
+          status: plain.length > 0 ? 'plain' : 'unavailable',
+          lines: [],
+          plainLines: plain,
+        });
+      }
+      setLyricsLoading(false);
+      return;
+    }
+
+    const controller = new AbortController();
+    setLyricsLoading(true);
+    fetchTrackLyrics(
+      currentSong.artist,
+      currentSong.title,
+      trackDuration > 10 ? trackDuration : undefined,
+      controller.signal
+    )
+      .then((res) => {
+        if (!controller.signal.aborted) {
+          setLyricsState(res);
+          if (res.matchedDuration && trackDuration === 0) {
+            setTrackDuration(res.matchedDuration);
+          }
+        }
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) {
+          setLyricsState({ status: 'unavailable', lines: [], plainLines: [] });
+        }
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) {
+          setLyricsLoading(false);
+        }
+      });
+
+    return () => controller.abort();
+  }, [activeChapter, currentSong.id, currentSong.artist, currentSong.title, customLrcMap, trackDuration > 10 ? Math.round(trackDuration / 15) : 0]);
+
+  const activeLyricIndex = useMemo(() => {
+    if (lyricsState.status !== 'synced' || lyricsState.lines.length === 0) return -1;
+    let found = -1;
+    for (let i = 0; i < lyricsState.lines.length; i++) {
+      if (lyricsState.lines[i].time <= currentTime + 0.18) {
+        found = i;
+      } else {
+        break;
+      }
+    }
+    return found;
+  }, [lyricsState, currentTime]);
+
+  // Auto-scroll strictly within the inner lyrics container (never moves the outer page)
+  useEffect(() => {
+    const container = lyricsScrollRef.current;
+    const lineEl = activeLineRef.current;
+    if (!container || !lineEl || activeLyricIndex < 0) return;
+
+    const targetTop =
+      lineEl.offsetTop - container.clientHeight / 2 + lineEl.clientHeight / 2;
+    container.scrollTo({
+      top: Math.max(0, targetTop),
+      behavior: 'smooth',
+    });
+  }, [activeLyricIndex]);
+
+  const handleSeekToLyric = (seconds: number) => {
+    syncAnchorRef.current = {
+      baseTime: seconds,
+      perfNow: performance.now(),
+      receivedTick: true,
+    };
+    setCurrentTime(seconds);
+
+    if (currentSong.audioSrc && audioRef.current) {
+      audioRef.current.currentTime = seconds;
+      if (audioRef.current.paused) {
+        audioRef.current.play().then(() => setIsPlayingAudio(true)).catch(() => undefined);
+      }
+      return;
+    }
+
+    if (currentSong.embedUrl) {
+      registerYtHandshake();
+      sendYtCommand('seekTo', [seconds, true]);
+      sendYtCommand('playVideo', []);
+      setIsPlayingAudio(true);
+    }
+  };
+
+  const handleSaveCustomLyrics = () => {
+    const cleaned = lrcDraft.trim();
+    const next = { ...customLrcMap };
+    if (cleaned) {
+      next[currentSong.id] = cleaned;
+    } else {
+      delete next[currentSong.id];
+    }
+    setCustomLrcMap(next);
+    try {
+      window.localStorage.setItem(CUSTOM_LRC_STORAGE_KEY, JSON.stringify(next));
+    } catch {
+      // Ignore storage quota errors
+    }
+    setEditingLyrics(false);
+    journalAudio.playSparkle(2);
+  };
 
   const handleTogglePlay = () => {
     const song = MUSIC_PLAYLIST[songIndex];
@@ -89,17 +360,18 @@ export const HobbiesPage: React.FC<HobbiesPageProps> = ({
 
     if (song.embedUrl) {
       const nextPlaying = !isPlayingAudio;
-      setIsPlayingAudio(nextPlaying);
-      if (embedIframeRef.current?.contentWindow) {
-        embedIframeRef.current.contentWindow.postMessage(
-          JSON.stringify({
-            event: 'command',
-            func: nextPlaying ? 'playVideo' : 'pauseVideo',
-            args: [],
-          }),
-          '*'
-        );
+      if (nextPlaying) {
+        registerYtHandshake();
+        syncAnchorRef.current = {
+          baseTime: currentTime,
+          perfNow: performance.now(),
+          receivedTick: syncAnchorRef.current.receivedTick,
+        };
+      } else {
+        syncAnchorRef.current.baseTime = currentTime;
       }
+      setIsPlayingAudio(nextPlaying);
+      sendYtCommand(nextPlaying ? 'playVideo' : 'pauseVideo', []);
       setPlayerNotice(
         nextPlaying
           ? isAz
@@ -121,13 +393,13 @@ export const HobbiesPage: React.FC<HobbiesPageProps> = ({
 
   const chapters: { id: HobbyChapterTab; label: string; medium: string }[] = isAz
     ? [
-        { id: 'youtube', label: 'A. Dərslərdən Kənar', medium: 'İngiliscə Video Rəfi' },
+        { id: 'youtube', label: 'A. Dərslərdən Kənar', medium: 'Mənim YouTube Guşəm' },
         { id: 'mind', label: 'B. Analitik Düşüncə', medium: 'İnteraktiv Pazl' },
         { id: 'bookshelf', label: 'C. 3D Kitab Rəfi', medium: 'Three.js Kitabxana' },
         { id: 'music', label: 'D. Musiqi Siyahısı', medium: '7 Mahnılıq Vinil Pleyer' },
       ]
     : [
-        { id: 'youtube', label: 'A. Beyond the Classroom', medium: 'English Video Shelf' },
+        { id: 'youtube', label: 'A. Beyond the Classroom', medium: 'My YouTube Corner' },
         { id: 'mind', label: 'B. Analytical Mind', medium: 'Interactive Puzzle' },
         { id: 'bookshelf', label: 'C. The 3D Bookshelf', medium: 'Three.js Library' },
         { id: 'music', label: 'D. Music Playlist', medium: '7-Track Vinyl Deck' },
@@ -150,7 +422,7 @@ export const HobbiesPage: React.FC<HobbiesPageProps> = ({
             src="/assets/aistudio/download_41ac2b45.jpg"
             alt="If it makes you happy it doesn't have to make sense to others sticker"
             loading="lazy"
-            className="pointer-events-none hidden h-16 w-20 rotate-2 object-contain mix-blend-multiply drop-shadow-xs sm:block"
+            className="pointer-events-none h-24 w-28 rotate-2 object-contain mix-blend-multiply drop-shadow-xs sm:h-28 sm:w-32"
           />
           <span className="font-hand text-xl text-[var(--rose-accent)]">
             {isAz ? 'aşağıdan bölmə seç' : 'pick a chapter tab below'}
@@ -188,7 +460,7 @@ export const HobbiesPage: React.FC<HobbiesPageProps> = ({
         ))}
       </div>
 
-      {/* A. LEARNING BEYOND THE CLASSROOM */}
+      {/* A. LEARNING BEYOND THE CLASSROOM — MY YOUTUBE CORNER */}
       {activeChapter === 'youtube' && (
         <div className="space-y-5 animate-chapter-soft">
           <p className="max-w-3xl text-sm leading-relaxed text-[var(--ink-plum)]">
@@ -197,69 +469,7 @@ export const HobbiesPage: React.FC<HobbiesPageProps> = ({
               : 'I genuinely enjoy watching YouTube videos in English—it strengthens my listening skills while letting me explore educational videos, technology and science, and surprising facts well beyond regular lectures.'}
           </p>
 
-          <div className="mx-auto max-w-4xl">
-            <div className="rounded-t-2xl border-4 border-[#573947] bg-[#fffaf7] p-5 shadow-lg">
-              <div className="mb-4 flex items-center justify-between border-b border-[#e5c5d2] pb-2">
-                <span className="font-display text-lg font-semibold italic text-[var(--rose-accent)]">
-                  {isAz ? 'İngiliscə Maraq Video Rəfi' : 'English Curiosity Video Shelf'}
-                </span>
-                <span className="font-mono-num text-[11px] text-[var(--ink-soft)]">
-                  {isAz ? '3 Seçilmiş Kateqoriya' : '3 Curated Categories'}
-                </span>
-              </div>
-
-              <div className="grid grid-cols-1 gap-5 md:grid-cols-12">
-                <div className="space-y-2.5 md:col-span-6">
-                  {YOUTUBE_LEARNING_LIBRARY.map((vid, idx) => {
-                    const azVid = AZ_LEARNING_SLOTS[vid.id];
-                    return (
-                      <button
-                        key={vid.id}
-                        type="button"
-                        onClick={() => {
-                          journalAudio.playSparkle(idx);
-                          setSelectedVideoId(vid.id);
-                        }}
-                        className={`w-full border p-3.5 text-left transition cursor-pointer ${
-                          selectedVideo.id === vid.id
-                            ? 'border-[var(--rose-accent)] bg-[#fff1f6] shadow-xs'
-                            : 'border-[#e4c4d0] bg-white hover:border-[var(--rose-accent)]'
-                        }`}
-                      >
-                        <div className="flex items-center justify-between text-[11px] text-[var(--rose-accent)]">
-                          <span className="font-semibold">
-                            {isAz && azVid ? azVid.category : vid.category}
-                          </span>
-                          <span className="font-mono-num">{vid.duration}</span>
-                        </div>
-                        <div className="font-display mt-1 text-xl font-semibold text-[var(--ink-plum)]">
-                          {isAz && azVid ? azVid.title : vid.title}
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-
-                <div className="paper-vellum flex flex-col justify-between border border-[#e3c79e] p-4 md:col-span-6">
-                  <div className="flex aspect-video flex-col items-center justify-center bg-[#2c1922] p-5 text-center text-rose-100">
-                    <span className="text-xs font-medium uppercase tracking-widest text-amber-200">
-                      {isAz && selectedVideoAz ? selectedVideoAz.category : selectedVideo.category}
-                    </span>
-                    <div className="font-display mt-2 text-2xl font-semibold text-white">
-                      {isAz && selectedVideoAz ? selectedVideoAz.title : selectedVideo.title}
-                    </div>
-                    <span className="font-mono-num mt-2 text-xs text-rose-200/80">
-                      {isAz ? `Konsept önizləmə · ${selectedVideo.duration}` : `Concept preview · ${selectedVideo.duration}`}
-                    </span>
-                  </div>
-                  <p className="font-hand mt-3 text-xl leading-snug text-[#462734]">
-                    {isAz && selectedVideoAz ? selectedVideoAz.whyIWatch : selectedVideo.whyIWatch}
-                  </p>
-                </div>
-              </div>
-            </div>
-            <div className="mx-auto h-3.5 w-[103%] -ml-[1.5%] rounded-b-xl bg-[#6f4c5c] shadow" />
-          </div>
+          <YouTubeCornerSection />
         </div>
       )}
 
@@ -285,12 +495,12 @@ export const HobbiesPage: React.FC<HobbiesPageProps> = ({
               </p>
             </div>
 
-            <div className="h-20 w-28 overflow-hidden rotate-2 shrink-0">
+            <div className="h-28 w-36 rotate-2 shrink-0 sm:h-32 sm:w-44">
               <img
                 src="/assets/aistudio/download__1__05e60b68.jpg"
                 alt="If Plan A didn't work. The alphabet has 25 more letters sticker"
                 loading="lazy"
-                className="pointer-events-none h-full w-full scale-110 object-cover object-center mix-blend-multiply"
+                className="pointer-events-none h-full w-full object-contain mix-blend-multiply drop-shadow-xs"
               />
             </div>
           </div>
@@ -398,7 +608,7 @@ export const HobbiesPage: React.FC<HobbiesPageProps> = ({
                 src="/assets/aistudio/831336412509853239_e546d1a7.jpg"
                 alt="Music is therapy sticker"
                 loading="lazy"
-                className="pointer-events-none h-11 w-32 -rotate-2 object-contain mix-blend-multiply drop-shadow-xs"
+                className="pointer-events-none h-16 w-44 -rotate-2 object-contain mix-blend-multiply drop-shadow-xs sm:h-20 sm:w-52"
               />
               <AuthorNoteSticker
                 note={isAz ? AZ_AUTHOR_NOTES.music : AUTHOR_HIDDEN_NOTES.music}
@@ -462,22 +672,30 @@ export const HobbiesPage: React.FC<HobbiesPageProps> = ({
                 <audio
                   ref={audioRef}
                   src={currentSong.audioSrc}
+                  onLoadedMetadata={(e) => {
+                    if (e.currentTarget.duration) setTrackDuration(e.currentTarget.duration);
+                  }}
                   onTimeUpdate={(e) => {
                     const el = e.currentTarget;
-                    if (el.duration) setAudioProgress((el.currentTime / el.duration) * 100);
+                    setCurrentTime(el.currentTime);
+                    if (el.duration) {
+                      setTrackDuration(el.duration);
+                      setAudioProgress((el.currentTime / el.duration) * 100);
+                    }
                   }}
                   onEnded={() => setIsPlayingAudio(false)}
                 />
               ) : null}
 
-              {currentSong.embedUrl && (
+              {embedSrcWithOrigin && (
                 <div className="mt-4 space-y-2">
                   <div className="aspect-video w-full overflow-hidden border border-[#dfc0cd] bg-[#24121b]">
                     <iframe
                       key={currentSong.id}
                       ref={embedIframeRef}
-                      src={currentSong.embedUrl}
+                      src={embedSrcWithOrigin}
                       title={`${currentSong.artist} — ${currentSong.title}`}
+                      onLoad={registerYtHandshake}
                       allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                       allowFullScreen
                       className="h-full w-full border-0"
@@ -501,6 +719,10 @@ export const HobbiesPage: React.FC<HobbiesPageProps> = ({
 
               {/* Progress Bar */}
               <div className="mt-5">
+                <div className="mb-1 flex items-center justify-between font-mono-num text-[10px] text-[var(--ink-soft)]">
+                  <span>{formatPlaybackTime(currentTime)}</span>
+                  <span>{trackDuration > 0 ? formatPlaybackTime(trackDuration) : '--:--'}</span>
+                </div>
                 <div className="h-2 w-full overflow-hidden bg-[#e6c5d1]">
                   <div
                     className="h-full bg-[var(--rose-accent)] transition-all"
@@ -554,61 +776,182 @@ export const HobbiesPage: React.FC<HobbiesPageProps> = ({
               )}
             </div>
 
-            {/* Lined Tracklist Sheet */}
-            <div className="paper-lined border border-[#dfb8c8] p-5 shadow-sm lg:col-span-6">
-              <div className="mb-3 font-mono-num text-xs font-semibold uppercase text-[var(--rose-accent)]">
-                {isAz ? 'Mahnı Siyahısı (7 Mahnı)' : 'Playlist Ledger (7 Songs)'}
+            {/* Lined Tracklist Sheet + Trackable Lyrics */}
+            <div className="paper-lined flex flex-col justify-between border border-[#dfb8c8] p-5 shadow-sm lg:col-span-6">
+              <div>
+                <div className="mb-3 font-mono-num text-xs font-semibold uppercase text-[var(--rose-accent)]">
+                  {isAz ? 'Mahnı Siyahısı (7 Mahnı)' : 'Playlist Ledger (7 Songs)'}
+                </div>
+                <ul className="space-y-1.5">
+                  {MUSIC_PLAYLIST.map((song, idx) => {
+                    const selected = idx === songIndex;
+                    return (
+                      <li key={song.id}>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            journalAudio.playSparkle(idx);
+                            setSongIndex(idx);
+                          }}
+                          className={`flex w-full items-center justify-between border-b border-dotted border-[#d9b3c3] px-3 py-2 text-left text-xs transition cursor-pointer ${
+                            selected
+                              ? 'bg-[#fff0f6] font-semibold text-[var(--ink-plum)]'
+                              : 'text-[var(--ink-soft)] hover:bg-white/60'
+                          }`}
+                        >
+                          <span>
+                            <span className="font-mono-num mr-2 text-[var(--rose-accent)]">
+                              0{idx + 1}.
+                            </span>
+                            {song.artist} — {song.title}
+                          </span>
+                          <span className="font-mono-num text-[10px]">
+                            {isAz
+                              ? song.audioSrc
+                                ? 'Audio hazır'
+                                : song.embedUrl
+                                  ? 'YouTube hazır'
+                                  : 'Mənbə yeri'
+                              : song.audioSrc
+                                ? 'Audio ready'
+                                : song.embedUrl
+                                  ? 'YouTube ready'
+                                  : 'Source slot'}
+                          </span>
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
               </div>
-              <ul className="space-y-1.5">
-                {MUSIC_PLAYLIST.map((song, idx) => {
-                  const selected = idx === songIndex;
-                  return (
-                    <li key={song.id}>
+
+              {/* Trackable Synced Lyrics Ledger Section */}
+              <div className="mt-5 border-t border-dashed border-[#d9b3c3] pt-4">
+                <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-1.5">
+                    <Music2 className="h-3.5 w-3.5 text-[var(--rose-accent)]" aria-hidden="true" />
+                    <span className="font-mono-num text-xs font-semibold uppercase text-[var(--rose-accent)]">
+                      {isAz ? 'İzlənə Bilən Sözlər' : 'Trackable Lyrics'}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    {lyricsState.status === 'synced' && !editingLyrics && (
+                      <span className="font-mono-num text-[10px] text-[var(--ink-soft)]">
+                        {isAz ? 'Keçid üçün sətrə kliklə' : 'Click any line to seek'}
+                      </span>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (!editingLyrics) {
+                          const existing =
+                            customLrcMap[currentSong.id] ??
+                            (lyricsState.status === 'synced'
+                              ? lyricsState.lines
+                                  .map((l) => `[${formatPlaybackTime(l.time)}] ${l.text}`)
+                                  .join('\n')
+                              : lyricsState.plainLines.join('\n'));
+                          setLrcDraft(existing);
+                        }
+                        setEditingLyrics((prev) => !prev);
+                      }}
+                      className="inline-flex items-center gap-1 text-[11px] font-medium text-[var(--ink-soft)] hover:text-[var(--rose-accent)] cursor-pointer"
+                    >
+                      <Pencil className="h-3 w-3" aria-hidden="true" />
+                      <span>{editingLyrics ? (isAz ? 'Bağla' : 'Cancel') : (isAz ? 'LRC düzəlt' : 'Edit LRC')}</span>
+                    </button>
+                  </div>
+                </div>
+
+                {editingLyrics ? (
+                  <div className="space-y-2">
+                    <textarea
+                      rows={6}
+                      value={lrcDraft}
+                      onChange={(e) => setLrcDraft(e.target.value)}
+                      placeholder="[00:12.00] First line..."
+                      className="w-full border border-[#d6b2c2] bg-white p-2.5 font-mono-num text-xs text-[var(--ink-plum)] focus:border-[var(--rose-accent)] focus:outline-none"
+                    />
+                    <div className="flex justify-end gap-2">
                       <button
                         type="button"
-                        onClick={() => {
-                          journalAudio.playSparkle(idx);
-                          setSongIndex(idx);
-                        }}
-                        className={`flex w-full items-center justify-between border-b border-dotted border-[#d9b3c3] px-3 py-2 text-left text-xs transition cursor-pointer ${
-                          selected
-                            ? 'bg-[#fff0f6] font-semibold text-[var(--ink-plum)]'
-                            : 'text-[var(--ink-soft)] hover:bg-white/60'
-                        }`}
+                        onClick={handleSaveCustomLyrics}
+                        className="inline-flex items-center gap-1 bg-[var(--rose-accent)] px-3 py-1.5 text-xs font-semibold text-white cursor-pointer"
                       >
-                        <span>
-                          <span className="font-mono-num mr-2 text-[var(--rose-accent)]">
-                            0{idx + 1}.
-                          </span>
-                          {song.artist} — {song.title}
-                        </span>
-                        <span className="font-mono-num text-[10px]">
-                          {isAz
-                            ? song.audioSrc
-                              ? 'Audio hazır'
-                              : song.embedUrl
-                                ? 'YouTube hazır'
-                                : 'Mənbə yeri'
-                            : song.audioSrc
-                              ? 'Audio ready'
-                              : song.embedUrl
-                                ? 'YouTube ready'
-                                : 'Source slot'}
-                        </span>
+                        <Check className="h-3 w-3" aria-hidden="true" />
+                        <span>{isAz ? 'Sözləri yadda saxla' : 'Save lyrics'}</span>
                       </button>
-                    </li>
-                  );
-                })}
-              </ul>
+                    </div>
+                  </div>
+                ) : (
+                  <div
+                    ref={lyricsScrollRef}
+                    className="relative max-h-[245px] overflow-y-auto border border-dotted border-[#d9b3c3] bg-white/55 px-3 py-2.5"
+                  >
+                    {lyricsLoading ? (
+                      <p className="py-8 text-center font-hand text-xl text-[var(--ink-soft)]">
+                        {isAz ? 'Mahnı sözləri yüklənir...' : 'Loading synced lyrics...'}
+                      </p>
+                    ) : lyricsState.status === 'synced' ? (
+                      <div className="space-y-1">
+                        {lyricsState.lines.map((line, i) => {
+                          const isActive = i === activeLyricIndex;
+                          const isPast = activeLyricIndex >= 0 && i < activeLyricIndex;
+                          return (
+                            <button
+                              key={`${line.time}-${i}`}
+                              ref={isActive ? activeLineRef : undefined}
+                              type="button"
+                              onClick={() => handleSeekToLyric(line.time)}
+                              className={`flex w-full items-baseline gap-2.5 px-2.5 py-1.5 text-left transition cursor-pointer ${
+                                isActive
+                                  ? 'bg-[#fff0f6] font-semibold text-[var(--rose-accent)] shadow-2xs'
+                                  : isPast
+                                    ? 'text-[var(--ink-soft)]/70 hover:bg-white/80 hover:text-[var(--ink-plum)]'
+                                    : 'text-[var(--ink-plum)]/85 hover:bg-white/80 hover:text-[var(--rose-accent)]'
+                              }`}
+                            >
+                              <span className="font-mono-num shrink-0 text-[10px] opacity-75">
+                                {formatPlaybackTime(line.time)}
+                              </span>
+                              <span
+                                className={`text-xs leading-snug ${
+                                  isActive ? 'text-[13px]' : ''
+                                }`}
+                              >
+                                {line.text}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    ) : lyricsState.status === 'plain' ? (
+                      <div className="space-y-1.5 py-1 text-xs leading-relaxed text-[var(--ink-plum)]">
+                        {lyricsState.plainLines.map((line, i) => (
+                          <p key={i}>{line}</p>
+                        ))}
+                      </div>
+                    ) : lyricsState.status === 'instrumental' ? (
+                      <p className="py-8 text-center font-hand text-xl text-[var(--ink-soft)]">
+                        {isAz
+                          ? 'İnstrumental əsər — sözsüz musiqi ♡'
+                          : 'Instrumental piece — no vocals ♡'}
+                      </p>
+                    ) : (
+                      <p className="py-8 text-center font-hand text-xl text-[var(--ink-soft)]">
+                        {isAz
+                          ? 'Bu trek üçün hazırda sinxron sözlər tapılmadı — «LRC düzəlt» ilə əlavə edə bilərsən.'
+                          : 'Synced lyrics unavailable right now—use "Edit LRC" to paste timestamps anytime.'}
+                      </p>
+                    )}
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         </div>
       )}
 
-      {/* ADDITIONAL SUBSECTION — MY YOUTUBE CORNER */}
-      <RevealOnScroll>
-        <YouTubeCornerSection />
-      </RevealOnScroll>
     </div>
   );
 };

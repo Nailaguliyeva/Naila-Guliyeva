@@ -236,30 +236,6 @@ export const AZ_PROJECTS: Record<
   },
 };
 
-export const AZ_LEARNING_SLOTS: Record<
-  string,
-  { category: string; title: string; whyIWatch: string }
-> = {
-  'vid-1': {
-    category: 'Tədris videoları',
-    title: 'Vizual izahlar böyük anlayışları necə aydın edir',
-    whyIWatch:
-      'Mürəkkəb mövzuları anlaşıqlı hekayələrə çevirərək ingilis dilində dinləmə bacarığımı gücləndirməyə kömək edir.',
-  },
-  'vid-2': {
-    category: 'Texnologiya və elm',
-    title: 'Tranzistorlardan interaktiv rəqəmsal dünyalara',
-    whyIWatch:
-      'ADA Universitetindəki dərslərimi real aparat təminatı, proqramlaşdırma marağı və müasir elmlə birləşdirir.',
-  },
-  'vid-3': {
-    category: 'Maraqlı faktlar',
-    title: 'Gündəlik texnologiyanın arxasındakı gözlənilməz kəşflər',
-    whyIWatch:
-      'Dərsdən kənarda verilən kiçik maraqlı sualların çox vaxt ən yaddaqalan ideyaları doğurduğunu xatırladır.',
-  },
-};
-
 export const AZ_PUZZLES: Record<string, { label: string; note: string }> = {
   'pz-logic': {
     label: 'Məntiq',

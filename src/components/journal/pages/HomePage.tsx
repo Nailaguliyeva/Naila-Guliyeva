@@ -206,18 +206,18 @@ export const HomePage: React.FC = () => {
               {fullName}
             </div>
 
-            <div className="mt-3 flex items-center justify-center gap-4">
+            <div className="mt-4 flex flex-wrap items-center justify-center gap-5">
               <img
                 src="/assets/aistudio/Pin_de_Tori_Machado_em_Instagram___Cita__es_positivas__Adesivos_sticker_1663_690e32a4.jpg"
                 alt="Pretty girls study hard sticker"
                 loading="lazy"
-                className="pointer-events-none h-16 w-28 -rotate-3 object-contain mix-blend-multiply drop-shadow-xs"
+                className="pointer-events-none h-24 w-40 -rotate-3 object-contain mix-blend-multiply drop-shadow-xs sm:h-28 sm:w-44"
               />
               <img
                 src="/assets/aistudio/laptop_sticker_aesthetic___sabrina_carpenter_busy_woman_93075f98.jpg"
                 alt="Busy Woman sticker"
                 loading="lazy"
-                className="pointer-events-none h-14 w-24 rotate-3 object-contain mix-blend-multiply drop-shadow-xs"
+                className="pointer-events-none h-20 w-36 rotate-3 object-contain mix-blend-multiply drop-shadow-xs sm:h-24 sm:w-40"
               />
             </div>
           </div>
