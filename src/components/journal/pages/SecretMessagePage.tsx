@@ -85,8 +85,8 @@ export const SecretMessagePage: React.FC<SecretMessagePageProps> = ({ onCloseJou
   };
 
   return (
-    <div className="space-y-7">
-      <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-dashed border-[#d9b3c3] pb-3">
+    <div className="journal-chapter-page space-y-8">
+      <div className="journal-chapter-header flex flex-wrap items-baseline justify-between gap-2 border-b border-dashed border-[#d9b3c3] pb-3">
         <div>
           <span className="font-mono-num text-xs uppercase tracking-wider text-[var(--rose-accent)]">
             {isAz ? 'Fəsil 06 · Son Səhifə' : 'Chapter 06 · Final Page'}
