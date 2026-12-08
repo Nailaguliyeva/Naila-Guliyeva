@@ -571,3 +571,20 @@ body {
   border-radius: 9999px;
   transition: background-color 220ms ease;
 }
+
+
+.journal-chapter-page {
+  width: 100%;
+  min-width: 0;
+}
+
+.journal-chapter-header {
+  align-items: flex-end;
+  border-bottom-style: solid !important;
+  border-bottom-color: rgba(166, 52, 96, 0.24) !important;
+  padding-bottom: 0.9rem !important;
+}
+
+.journal-chapter-header h2 {
+  text-wrap: balance;
+}
