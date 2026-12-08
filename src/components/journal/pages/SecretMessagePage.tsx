@@ -13,6 +13,7 @@ export const SecretMessagePage: React.FC<SecretMessagePageProps> = ({ onCloseJou
   const { isAz } = useLanguage();
   const [stage, setStage] = useState<EnvelopeStage>('sealed');
   const [nickname, setNickname] = useState('');
+  const [honeypot, setHoneypot] = useState('');
   const [message, setMessage] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
   const [sending, setSending] = useState(false);
@@ -59,6 +60,7 @@ export const SecretMessagePage: React.FC<SecretMessagePageProps> = ({ onCloseJou
         body: JSON.stringify({
           nickname: nickname.trim() || 'Anonymous',
           message: message.trim(),
+          _gotcha: honeypot,
         }),
       });
 
@@ -160,6 +162,21 @@ export const SecretMessagePage: React.FC<SecretMessagePageProps> = ({ onCloseJou
           />
 
           <form onSubmit={handleSubmit} className="space-y-4">
+            <div
+              aria-hidden="true"
+              className="absolute -left-[10000px] top-auto h-px w-px overflow-hidden"
+            >
+              <label htmlFor="secret-message-website">Leave this field empty</label>
+              <input
+                id="secret-message-website"
+                name="_gotcha"
+                type="text"
+                value={honeypot}
+                onChange={(e) => setHoneypot(e.target.value)}
+                autoComplete="off"
+                tabIndex={-1}
+              />
+            </div>
             <div className="flex items-center justify-between border-b border-dashed border-[#d9b3c3] pb-2">
               <span className="font-hand text-3xl text-[var(--rose-accent)]">
                 {isAz ? 'Əziz Nailə,' : 'Dear Naila,'}
