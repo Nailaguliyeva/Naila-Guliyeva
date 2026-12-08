@@ -109,7 +109,7 @@ export const TableOfContentsPage: React.FC<TableOfContentsPageProps> = ({
           </span>
         </div>
 
-        <ol className="space-y-2">
+        <ol className="space-y-2.5">
           {chapters.map((ch, idx) => {
             const isVisited = visitedChapters.includes(ch.id);
             const chLabel = isAz ? AZ_CHAPTERS[ch.id].label : ch.label;
@@ -119,27 +119,27 @@ export const TableOfContentsPage: React.FC<TableOfContentsPageProps> = ({
                 <button
                   type="button"
                   onClick={() => onSelectChapter(ch.id)}
-                  className="group flex w-full items-baseline justify-between gap-4 border-b border-dotted border-[#d9b3c3] py-2.5 text-left transition-all hover:pl-2 cursor-pointer"
+                  className="toc-chapter-link group flex w-full items-center justify-between gap-3 px-3.5 py-3 text-left cursor-pointer sm:px-4"
                 >
-                  <div className="flex items-baseline gap-3">
-                    <span className="font-mono-num text-xs font-semibold text-[var(--rose-accent)]">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <span className="toc-chapter-number font-mono-num text-xs font-semibold text-[var(--rose-accent)]">
                       0{idx + 1}.
                     </span>
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-display text-2xl font-semibold text-[var(--ink-plum)] transition-colors group-hover:text-[var(--rose-accent)]">
+                        <span className="font-display text-xl font-semibold leading-tight text-[var(--ink-plum)] transition-colors group-hover:text-[var(--rose-accent)] sm:text-2xl">
                           {chLabel}
                         </span>
                         {isVisited && (
-                          <span className="font-hand -rotate-2 border border-dashed border-[#c35b82]/60 bg-[#fff2f6] px-2 py-0.5 text-sm leading-none text-[var(--rose-accent)]">
+                          <span className="rounded-full border border-[#c35b82]/35 bg-[#fff2f6] px-2 py-1 font-mono-num text-[9px] font-medium uppercase tracking-wide text-[var(--rose-accent)]">
                             {isAz ? 'Kəşf edildi ✓' : 'Explored ✓'}
                           </span>
                         )}
                       </div>
-                      <p className="font-hand text-base text-[var(--ink-soft)]">{chNote}</p>
+                      <p className="toc-chapter-note mt-1 text-xs leading-relaxed text-[var(--ink-soft)] sm:text-sm">{chNote}</p>
                     </div>
                   </div>
-                  <span className="font-hand shrink-0 text-xl text-[var(--rose-accent)] opacity-80 transition-transform group-hover:translate-x-1">
+                  <span className="toc-chapter-action shrink-0 text-xs font-semibold text-[var(--rose-accent)] transition-transform group-hover:translate-x-1">
                     {isAz ? (isVisited ? 'yenidən aç →' : 'aç →') : isVisited ? 'revisit →' : 'open →'}
                   </span>
                 </button>
