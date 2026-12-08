@@ -28,9 +28,9 @@ export const AboutPage: React.FC = () => {
   const activeTimelineAz = openTimelineId ? AZ_TIMELINE[openTimelineId] : undefined;
 
   return (
-    <div className="space-y-10">
+    <div className="journal-chapter-page space-y-8">
       {/* Chapter Header */}
-      <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-dashed border-[#d9b3c3] pb-3">
+      <div className="journal-chapter-header flex flex-wrap items-baseline justify-between gap-2 border-b border-dashed border-[#d9b3c3] pb-3">
         <div>
           <span className="font-mono-num text-xs uppercase tracking-wider text-[var(--rose-accent)]">
             {isAz ? 'Fəsil 02 · Dörd Albom Səhifəsi' : 'Chapter 02 · Four Scrapbook Spreads'}
