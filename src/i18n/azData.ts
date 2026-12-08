@@ -425,21 +425,12 @@ export const AZ_WHEEL_THEMES: Record<
 };
 
 export const AZ_BOTTLE_QUOTES: Record<string, { text: string; author: string }> = {
-  'q-01': { text: 'Heç bir sənətkar reallığa dözə bilməz.', author: 'Mənbəsi təsdiqlənməyib' },
   'q-02': {
     text: 'Yaşamaq dünyada ən nadir şeydir. İnsanların çoxu sadəcə mövcuddur, vəssalam.',
     author: 'Oskar Uayld',
   },
   'q-03': { text: 'Gerçək olan hər şey əvvəlcə xəyal edilmişdir.', author: 'Anonim' },
   'q-04': { text: 'Bu qədər yolu sadəcə buraya qədər gəlmək üçün qət etməmişəm.', author: 'Anonim' },
-  'q-05': {
-    text: 'Axmaqların sənə nifrət etməsi, onlardan biri olmamağın qarşılığında ödədiyin bədəldir.',
-    author: 'Anonim',
-  },
-  'q-06': {
-    text: 'Bəzi insanlar dünyanı yalnız onu tərk edərək yaxşılaşdırırlar.',
-    author: 'Mənbəsi təsdiqlənməyib',
-  },
   'q-07': {
     text: 'Dəlilik toxunuşu olmadan heç bir böyük zəka mövcud olmamışdır.',
     author: 'Seneka (Aristotelə istinadla)',
@@ -452,7 +443,6 @@ export const AZ_BOTTLE_QUOTES: Record<string, { text: string; author: string }> 
     text: 'Kimsəni incitməyə cəsarəti çatmayan şəxs dürüst ola bilməz.',
     author: 'Tomas Peyn',
   },
-  'q-10': { text: 'Yanan uşaq odu sevər.', author: 'Xalq məsəli' },
   'q-12': {
     text: 'Kitablar başqa bir yerdə olmaq arzusunda olan insanlar üçündür.',
     author: 'Mənbəsi təsdiqlənməyib',
@@ -465,61 +455,17 @@ export const AZ_BOTTLE_QUOTES: Record<string, { text: string; author: string }> 
     text: 'Geri qayıdıb başlanğıcı dəyişə bilməzsən, amma olduğun yerdən başlayıb sonluğu dəyişə bilərsən.',
     author: 'Ceyms R. Şermandan uyğunlaşdırılıb',
   },
-  'q-15': {
-    text: 'Həmişə nifrət etdiyin birinə çevrilirsənmi?',
-    author: 'Mənbəsi təsdiqlənməyib',
-  },
   'q-16': {
     text: 'Nə qədər çox bilsən, bilmədiyin şeylərin nə qədər çox olduğunu bir o qədər anlayırsan.',
     author: 'Anonim',
-  },
-  'q-17': {
-    text: 'Məni yetmiş sətirdə təhqir etdilər və məni yalnız orfoqrafiya səhvləri narahat etdi.',
-    author: 'Mənbəsi təsdiqlənməyib',
-  },
-  'q-18': {
-    text: 'Nə qədər ağıllısansa, bir o qədər az ağlıbaşındasan.',
-    author: 'Corc Oruellin «1984» əsərindən uyğunlaşdırılıb',
-  },
-  'q-19': {
-    text: 'Biz sağalmaz bir xəstəlikdən əziyyət çəkirik: ümiddən.',
-    author: 'Mahmud Dərviş',
-  },
-  'q-20': {
-    text: 'İnsanlar anlamadıqları şeylərdən qorxurlar.',
-    author: 'Mənbəsi təsdiqlənməyib',
   },
   'q-21': {
     text: 'Bəsirət başqalarına görünməyəni görmək sənətidir.',
     author: 'Mənbəsi təsdiqlənməyib',
   },
-  'q-22': {
-    text: 'Nizam-intizam axmaqlar üçündür; dahilik xaosun öhdəsindən gələ bilər.',
-    author: 'Anonim',
-  },
-  'q-23': {
-    text: 'Başa düşürsünüzmü, cənab, gedəcək heç bir yerin qalmadığı zaman bunun nə demək olduğunu?',
-    author: 'Fyodor Dostoyevski, Cinayət və Cəza (tərcümə variantı dəyişə bilər)',
-  },
-  'q-24': {
-    text: 'Zehnin içindən çıxış yolu yoxdurmu?',
-    author: 'Mənbəsi təsdiqlənməyib',
-  },
-  'q-25': {
-    text: 'Dağıtmaq istəyi də bir yaradıcılıq istəyidir.',
-    author: 'Mənbəsi təsdiqlənməyib',
-  },
   'q-26': {
     text: 'Ən incə ruhlar ağrını öz içində udub başqalarına dadızdırmamağı bacaranlardır.',
     author: 'Brent Şavnor',
-  },
-  'q-27': {
-    text: 'Ədəbiyyatın məqsədi qanı mürəkkəbə çevirməkdir.',
-    author: 'Mənbəsi təsdiqlənməyib',
-  },
-  'q-28': {
-    text: 'Yaşamaq əzab çəkməkdir, sağ qalmaq isə bu əzabın içində bir məna tapmaqdır.',
-    author: 'Mənbəsi təsdiqlənməyib',
   },
   'q-29': {
     text: 'Və bəzən bütün əngəllərə, bütün məntiqə baxmayaraq, biz yenə ümid edirik.',
@@ -537,9 +483,65 @@ export const AZ_BOTTLE_QUOTES: Record<string, { text: string; author: string }> 
     text: 'Qorxu dəvət edildiyi yerə gedir.',
     author: 'Ted Vilyams',
   },
-  'q-33': {
-    text: 'İnsanların sənin haqqında deyəcək gözəl sözləri var, amma əvvəlcə ölməlisən.',
-    author: 'Mənbəsi təsdiqlənməyib',
+  'q-34': {
+    text: 'Əgər ən pisini bu qədər çox düşünə bilirsənsə, niyə ən yaxşısını da o qədər çox düşünməyəsən?',
+    author: 'Anonim',
+  },
+  'q-35': {
+    text: 'Hər gün gözəl olmayacaq, amma hər günün içində bir gözəllik var.',
+    author: 'Anonim',
+  },
+  'q-36': {
+    text: 'Bilmirəm, sadəcə içimdə hər şeyin mənim üçün yaxşı alınacağına dair dəli bir inam var.',
+    author: 'Anonim',
+  },
+  'q-37': {
+    text: 'Unutma, daha yaxşı şeylərin başlaması üçün bəzi şeylər bitməlidir.',
+    author: 'Anonim',
+  },
+  'q-38': {
+    text: 'Məsələ bundadır ki, vaxtının olduğunu düşünürsən.',
+    author: 'Buddaya istinad edilir',
+  },
+  'q-39': {
+    text: 'Biliyin məqsədi bilik deyil, əməldir.',
+    author: 'Aristotel',
+  },
+  'q-40': {
+    text: 'Yanan bir evdə doğulanda bütün dünyanın od içində olduğunu düşünürsən. Amma elə deyil.',
+    author: 'Riçard Kadri',
+  },
+  'q-41': {
+    text: 'Düşünün. Çünki hələ qadağan edilməyib.',
+    author: 'Corc Oruellin «1984» əsərindən uyğunlaşdırılıb',
+  },
+  'q-42': {
+    text: 'Uğurun bədəlini bir dövr üçün ödəməyənlər, bacarmamağın bədəlini bir ömür boyu ödəyərlər.',
+    author: 'Anonim',
+  },
+  'q-43': {
+    text: 'Fərqli olduğum üçün mənə gülürlər; hamısı eyni olduğu üçün mən onlara gülürəm.',
+    author: 'Kurt Kobeynə istinad edilir',
+  },
+  'q-44': {
+    text: 'Bir mahnını başa çəkib təkrar-təkrar dinləyirsənsə, o başa çəkdiyin mahnı deyil, xəyallarındır.',
+    author: 'Pablo Neruda',
+  },
+  'q-45': {
+    text: 'Həmişə etməkdən qorxduğun şeyi et.',
+    author: 'Ralf Uoldo Emerson',
+  },
+  'q-46': {
+    text: 'Kitab oxuyan insanlar dünyanı yalnız öz gözləri ilə deyil, saysız-hesabsız insanların ruhani baxışları ilə görə bilirlər.',
+    author: 'Stefan Svayq',
+  },
+  'q-47': {
+    text: 'Heç vaxt keçmişinin əsiri olma. O, sadəcə bir dərs idi, ömürlük hökm deyil.',
+    author: 'Anonim',
+  },
+  'q-48': {
+    text: 'Və ay kimi, yenidən dolğun hiss etmək üçün boşluq mərhələlərindən keçməliyik.',
+    author: 'Anonim',
   },
 };
 

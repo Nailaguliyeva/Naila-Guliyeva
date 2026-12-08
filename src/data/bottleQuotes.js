@@ -22,14 +22,6 @@
 /** @type {Array<{ id: string, text: string, author: string, attributionStatus: 'verified' | 'anonymous' | 'unverified', sourceNote?: string, theme: 'individuality' | 'ambition' | 'knowledge' | 'literature' | 'hope' | 'creativity' | 'human-nature' | 'mystery' }>} */
 export const BOTTLE_QUOTES = [
   {
-    id: 'q-01',
-    text: 'No artist tolerates reality.',
-    author: 'Attribution unverified',
-    attributionStatus: 'unverified',
-    sourceNote: 'Friedrich Nietzsche (attribution uncertain)',
-    theme: 'creativity',
-  },
-  {
     id: 'q-02',
     text: 'To live is the rarest thing in the world. Most people exist, that is all.',
     author: 'Oscar Wilde',
@@ -49,20 +41,6 @@ export const BOTTLE_QUOTES = [
     author: 'Anonymous',
     attributionStatus: 'anonymous',
     theme: 'ambition',
-  },
-  {
-    id: 'q-05',
-    text: 'Being hated by idiots is the price you pay for not being one of them.',
-    author: 'Anonymous',
-    attributionStatus: 'anonymous',
-    theme: 'individuality',
-  },
-  {
-    id: 'q-06',
-    text: 'Some men improve the world only by leaving it.',
-    author: 'Attribution unverified',
-    attributionStatus: 'unverified',
-    theme: 'human-nature',
   },
   {
     id: 'q-07',
@@ -87,13 +65,6 @@ export const BOTTLE_QUOTES = [
     theme: 'individuality',
   },
   {
-    id: 'q-10',
-    text: 'A burnt child loves the fire.',
-    author: 'Traditional proverb',
-    attributionStatus: 'verified',
-    theme: 'human-nature',
-  },
-  {
     id: 'q-12',
     text: 'Books are for people who wish they were somewhere else.',
     author: 'Attribution unverified',
@@ -116,49 +87,11 @@ export const BOTTLE_QUOTES = [
     theme: 'ambition',
   },
   {
-    id: 'q-15',
-    text: "Are you becoming what you've always hated?",
-    author: 'Attribution unverified',
-    attributionStatus: 'unverified',
-    sourceNote: 'Attributed to Charles Bukowski',
-    theme: 'human-nature',
-  },
-  {
     id: 'q-16',
     text: "The more you know, the more you know you don't know.",
     author: 'Anonymous',
     attributionStatus: 'anonymous',
     theme: 'knowledge',
-  },
-  {
-    id: 'q-17',
-    text: 'They insulted me in seventy lines, and only the spelling mistakes bothered me.',
-    author: 'Attribution unverified',
-    attributionStatus: 'unverified',
-    sourceNote: 'Attributed to Fyodor Dostoevsky; unverified',
-    theme: 'literature',
-  },
-  {
-    id: 'q-18',
-    text: 'The more intelligent, the less sane.',
-    author: "Adapted from George Orwell's 1984",
-    attributionStatus: 'verified',
-    theme: 'knowledge',
-  },
-  {
-    id: 'q-19',
-    text: 'We suffer from an incurable malady: hope.',
-    author: 'Mahmoud Darwish',
-    attributionStatus: 'verified',
-    theme: 'hope',
-  },
-  {
-    id: 'q-20',
-    text: 'People are afraid of what they do not understand.',
-    author: 'Attribution unverified',
-    attributionStatus: 'unverified',
-    sourceNote: 'Attributed to Michael J. Sullivan; unverified',
-    theme: 'mystery',
   },
   {
     id: 'q-21',
@@ -169,56 +102,11 @@ export const BOTTLE_QUOTES = [
     theme: 'mystery',
   },
   {
-    id: 'q-22',
-    text: 'Order is for idiots; genius can handle chaos.',
-    author: 'Anonymous',
-    attributionStatus: 'anonymous',
-    theme: 'creativity',
-  },
-  {
-    id: 'q-23',
-    text: 'Do you understand, sir, what it means when you have absolutely nowhere to turn?',
-    author: 'Fyodor Dostoevsky, Crime and Punishment (wording may vary by translation)',
-    attributionStatus: 'verified',
-    theme: 'literature',
-  },
-  {
-    id: 'q-24',
-    text: 'Is there no way out of the mind?',
-    author: 'Attribution unverified',
-    attributionStatus: 'unverified',
-    sourceNote: 'Attributed to Sylvia Plath; unverified',
-    theme: 'mystery',
-  },
-  {
-    id: 'q-25',
-    text: 'The urge to destroy is also a creative urge.',
-    author: 'Attribution unverified',
-    attributionStatus: 'unverified',
-    sourceNote: 'Attributed to Pablo Picasso; unverified',
-    theme: 'creativity',
-  },
-  {
     id: 'q-26',
     text: 'The finest souls are those who gulped pain and avoided making others taste it.',
     author: 'Brent Shavnore',
     attributionStatus: 'verified',
     theme: 'human-nature',
-  },
-  {
-    id: 'q-27',
-    text: 'The purpose of literature is to turn blood into ink.',
-    author: 'Attribution unverified',
-    attributionStatus: 'unverified',
-    theme: 'literature',
-  },
-  {
-    id: 'q-28',
-    text: 'To live is to suffer, to survive is to find some meaning in the suffering.',
-    author: 'Attribution unverified',
-    attributionStatus: 'unverified',
-    sourceNote: 'Commonly attributed to Nietzsche; unverified',
-    theme: 'hope',
   },
   {
     id: 'q-29',
@@ -250,12 +138,109 @@ export const BOTTLE_QUOTES = [
     theme: 'human-nature',
   },
   {
-    id: 'q-33',
-    text: 'People have beautiful things to say about you, but you must die first.',
-    author: 'Attribution unverified',
-    attributionStatus: 'unverified',
-    sourceNote: 'Attributed to Fyodor Dostoevsky; unverified',
-    theme: 'human-nature',
+    id: 'q-34',
+    text: "If you can overthink the worst, why can't you overthink the best.",
+    author: 'Anonymous',
+    attributionStatus: 'anonymous',
+    theme: 'hope',
+  },
+  {
+    id: 'q-35',
+    text: 'Not every day will be good, but there is good in every day.',
+    author: 'Anonymous',
+    attributionStatus: 'anonymous',
+    theme: 'hope',
+  },
+  {
+    id: 'q-36',
+    text: 'Idk, I just have this crazy faith that everything is gonna work out for me.',
+    author: 'Anonymous',
+    attributionStatus: 'anonymous',
+    theme: 'hope',
+  },
+  {
+    id: 'q-37',
+    text: 'Remember, some things have to end for better things to begin.',
+    author: 'Anonymous',
+    attributionStatus: 'anonymous',
+    theme: 'hope',
+  },
+  {
+    id: 'q-38',
+    text: 'The trouble is, you think you have time.',
+    author: 'Attributed to Buddha',
+    attributionStatus: 'verified',
+    theme: 'knowledge',
+  },
+  {
+    id: 'q-39',
+    text: 'The purpose of knowledge is action, not knowledge.',
+    author: 'Aristotle',
+    attributionStatus: 'verified',
+    theme: 'knowledge',
+  },
+  {
+    id: 'q-40',
+    text: "When you're born in a burning house, you think the whole world is on fire. But it's not.",
+    author: 'Richard Kadrey',
+    attributionStatus: 'verified',
+    theme: 'hope',
+  },
+  {
+    id: 'q-41',
+    text: 'Think. Because it is not forbidden yet.',
+    author: 'Adapted from George Orwell, 1984',
+    attributionStatus: 'verified',
+    theme: 'knowledge',
+  },
+  {
+    id: 'q-42',
+    text: 'Those who do not pay the price of success for a season pay the price of failure for a lifetime.',
+    author: 'Anonymous',
+    attributionStatus: 'anonymous',
+    theme: 'ambition',
+  },
+  {
+    id: 'q-43',
+    text: "They laugh at me because I'm different; I laugh at them because they're all the same.",
+    author: 'Attributed to Kurt Cobain',
+    attributionStatus: 'verified',
+    theme: 'individuality',
+  },
+  {
+    id: 'q-44',
+    text: 'If you keep rewinding a song and listening to it over and over again, it is not the song you are rewinding, it is your dreams.',
+    author: 'Pablo Neruda',
+    attributionStatus: 'verified',
+    theme: 'creativity',
+  },
+  {
+    id: 'q-45',
+    text: 'Always do what you are afraid to do.',
+    author: 'Ralph Waldo Emerson',
+    attributionStatus: 'verified',
+    theme: 'ambition',
+  },
+  {
+    id: 'q-46',
+    text: 'People who read books can see the world not only through their own eyes, but through the spiritual perspective of countless others.',
+    author: 'Stefan Zweig',
+    attributionStatus: 'verified',
+    theme: 'literature',
+  },
+  {
+    id: 'q-47',
+    text: 'Never be a prisoner of your past. It was just a lesson, not a life sentence.',
+    author: 'Anonymous',
+    attributionStatus: 'anonymous',
+    theme: 'hope',
+  },
+  {
+    id: 'q-48',
+    text: 'And like the moon, we must go through phases of emptiness to feel full again.',
+    author: 'Anonymous',
+    attributionStatus: 'anonymous',
+    theme: 'hope',
   },
 ];
 
@@ -368,7 +353,7 @@ export function pickOceanBottleDiscovery({
     };
   }
 
-  // Literary quotation from the full 32-quote collection (avoiding consecutive repeats)
+  // Literary quotation from the curated collection (avoiding consecutive repeats)
   let unseen = BOTTLE_QUOTES.filter((q) => !recentQuoteIds.includes(q.id));
   let updatedHistory = recentQuoteIds;
 
