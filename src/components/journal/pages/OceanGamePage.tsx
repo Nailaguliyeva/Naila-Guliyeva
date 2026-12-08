@@ -10,6 +10,8 @@ import {
   pickOceanBottleDiscovery,
 } from '../../../data/bottleQuotes.js';
 import { journalAudio } from '../../../audio/journalAudio';
+import { useLanguage } from '../../../i18n/LanguageContext';
+import { AZ_BOTTLE_QUOTES, AZ_NAILA_THOUGHTS, AZ_WHEEL_THEMES } from '../../../i18n/azData';
 import { OceanScene3D, type BottleStage } from '../OceanScene3D';
 import {
   KeepsakeBottleShelf,
@@ -52,6 +54,7 @@ function loadSavedCollection(): CollectedBottleEntry[] {
 }
 
 export const OceanGamePage: React.FC<OceanGamePageProps> = ({ onOpenSecretMessage }) => {
+  const { isAz } = useLanguage();
   const [view, setView] = useState<GameView>('wheel');
   const [spinning, setSpinning] = useState(false);
   const [chosenTheme, setChosenTheme] = useState<OceanBottleTheme>(OCEAN_WHEEL_THEMES[0]);
@@ -95,15 +98,48 @@ export const OceanGamePage: React.FC<OceanGamePageProps> = ({ onOpenSecretMessag
     };
   }, [view]);
 
+  const getLocalizedDiscovery = (d: ActiveDiscovery | null) => {
+    if (!d) return null;
+    if (!isAz) {
+      return {
+        text: d.text,
+        authorLine: d.authorLine,
+        labelHeader: d.labelHeader,
+      };
+    }
+    if (d.kind === 'blank') {
+      return {
+        text: 'Hələ hər məktub yazılmayıb. Bəlkə bu sənin məktubundur.',
+        authorLine: null,
+        labelHeader: '',
+      };
+    }
+    if (d.kind === 'naila') {
+      return {
+        text: AZ_NAILA_THOUGHTS[d.id] ?? d.text,
+        authorLine: null,
+        labelHeader: 'Nailədən kiçik bir düşüncə ♡',
+      };
+    }
+    const azQ = AZ_BOTTLE_QUOTES[d.id];
+    return {
+      text: azQ ? azQ.text : d.text,
+      authorLine: azQ ? azQ.author : d.authorLine,
+      labelHeader: 'Bəlkə bu məktub elə sənə ünvanlanıb...',
+    };
+  };
+
+  const localizedDiscovery = getLocalizedDiscovery(discovery);
+
   // Gradual handwriting ink reveal once the aged letter unfolds
   useEffect(() => {
-    if (view !== 'message' || !discovery) {
+    if (view !== 'message' || !discovery || !localizedDiscovery) {
       setRevealedCount(0);
       setShowAuthor(false);
       return;
     }
 
-    const words = discovery.text.split(' ');
+    const words = localizedDiscovery.text.split(' ');
     const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     if (reduced) {
       setRevealedCount(words.length);
@@ -135,7 +171,7 @@ export const OceanGamePage: React.FC<OceanGamePageProps> = ({ onOpenSecretMessag
       if (intervalId) window.clearInterval(intervalId);
       if (authorTimer) window.clearTimeout(authorTimer);
     };
-  }, [view, discovery]);
+  }, [view, discovery, isAz]);
 
   const spawnBurstParticles = (accentHex: string) => {
     const burst = Array.from({ length: 16 }, (_, i) => {
@@ -287,7 +323,11 @@ export const OceanGamePage: React.FC<OceanGamePageProps> = ({ onOpenSecretMessag
     return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) };
   };
 
-  const words = discovery ? discovery.text.split(' ') : [];
+  const words = localizedDiscovery ? localizedDiscovery.text.split(' ') : [];
+  const chosenAzTheme = AZ_WHEEL_THEMES[chosenTheme.id];
+  const displayBottleName = isAz && chosenAzTheme ? chosenAzTheme.bottleName : chosenTheme.bottleName;
+  const displayBottleDetail =
+    isAz && chosenAzTheme ? chosenAzTheme.bottleDetail : chosenTheme.bottleDetail;
 
   return (
     <div className="space-y-6">
@@ -295,17 +335,21 @@ export const OceanGamePage: React.FC<OceanGamePageProps> = ({ onOpenSecretMessag
       <div className="flex flex-wrap items-baseline justify-between gap-3 border-b border-dashed border-[#d9b3c3] pb-3">
         <div>
           <span className="font-mono-num text-xs uppercase tracking-wider text-[var(--rose-accent)]">
-            Chapter 05 · Interactive Story
+            {isAz ? 'Fəsil 05 · İnteraktiv Hekayə' : 'Chapter 05 · Interactive Story'}
           </span>
           <h2 className="font-display text-3xl font-semibold text-[var(--ink-plum)] sm:text-4xl">
-            The Ocean Remembers
+            {isAz ? 'Okean Xatırlayır' : 'The Ocean Remembers'}
           </h2>
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
           <SignatureButterfly
             size="sm"
-            hiddenThought="The ocean never forgets a bottle sent with hope ✦"
+            hiddenThought={
+              isAz
+                ? 'Okean ümidlə göndərilən heç bir şüşəni unutmur ✦'
+                : 'The ocean never forgets a bottle sent with hope ✦'
+            }
           />
           <button
             type="button"
@@ -315,23 +359,29 @@ export const OceanGamePage: React.FC<OceanGamePageProps> = ({ onOpenSecretMessag
             }}
             className="font-hand border border-[#d6b2c2] bg-[#fff9f5] px-3.5 py-1 text-lg text-[var(--rose-accent)] shadow-xs transition hover:border-[var(--rose-accent)] cursor-pointer"
           >
-            {view === 'shelf'
-              ? '← Return to wheel'
-              : `My collected messages (${collection.length})`}
+            {isAz
+              ? view === 'shelf'
+                ? '← Çarxa qayıt'
+                : `Topladığım mesajlar (${collection.length})`
+              : view === 'shelf'
+                ? '← Return to wheel'
+                : `My collected messages (${collection.length})`}
           </button>
         </div>
       </div>
 
-      {/* =====================================================================
-          SCENE 01 — GLOSSY DIMENSIONAL 12-COLOR MARINER'S WHEEL
-         ===================================================================== */}
+      {/* SCENE 01 — GLOSSY DIMENSIONAL 12-COLOR MARINER'S WHEEL */}
       {view === 'wheel' && (
         <div className="paper-vellum relative flex flex-col items-center border border-[#dfc1a5] p-6 text-center shadow-sm sm:p-8">
           <p className="font-display max-w-xl text-xl italic text-[var(--ink-plum)] sm:text-2xl">
-            The sea remembers what words belong to tonight.
+            {isAz
+              ? 'Dəniz bu gecəyə hansı sözlərin aid olduğunu xatırlayır.'
+              : 'The sea remembers what words belong to tonight.'}
           </p>
           <p className="font-hand mt-1 mb-6 text-xl text-[var(--ink-soft)]">
-            Spin the twelve-color enameled wheel to summon a tinted glass bottle ashore...
+            {isAz
+              ? 'Sahilə rəngli şüşə qab çağırmaq üçün on iki rəngli minalanmış çarxı fırlat...'
+              : 'Spin the twelve-color enameled wheel to summon a tinted glass bottle ashore...'}
           </p>
 
           <div className="relative flex items-center justify-center">
@@ -417,6 +467,8 @@ export const OceanGamePage: React.FC<OceanGamePageProps> = ({ onOpenSecretMessag
                 const mid = start + sliceDeg / 2;
                 const labelPos = polarToCart(170, 170, 104, mid);
                 const studPos = polarToCart(170, 170, 159, start);
+                const azTheme = AZ_WHEEL_THEMES[theme.id];
+                const wedgeLabel = isAz && azTheme ? azTheme.label : theme.label;
 
                 return (
                   <g key={theme.id}>
@@ -430,14 +482,14 @@ export const OceanGamePage: React.FC<OceanGamePageProps> = ({ onOpenSecretMessag
                       x={labelPos.x}
                       y={labelPos.y}
                       fill={theme.textOnWheel}
-                      fontSize="10.2"
+                      fontSize={isAz ? '8.8' : '10.2'}
                       fontWeight="700"
-                      letterSpacing="0.03em"
+                      letterSpacing="0.02em"
                       textAnchor="middle"
                       dominantBaseline="middle"
                       transform={`rotate(${mid - 90}, ${labelPos.x}, ${labelPos.y})`}
                     >
-                      {theme.label}
+                      {wedgeLabel}
                     </text>
                     {/* Pearlescent Brass Rim Stud */}
                     <circle
@@ -493,7 +545,13 @@ export const OceanGamePage: React.FC<OceanGamePageProps> = ({ onOpenSecretMessag
               disabled={spinning}
               className="bg-[var(--rose-accent)] px-8 py-2.5 text-xs font-semibold tracking-wider text-white shadow-md transition hover:bg-[var(--cover-burgundy)] disabled:opacity-60 cursor-pointer"
             >
-              {spinning ? 'Listening to the tide...' : 'SPIN THE WHEEL'}
+              {isAz
+                ? spinning
+                  ? 'Dalğaları dinləyirik...'
+                  : 'ÇARXI FIRLAT'
+                : spinning
+                  ? 'Listening to the tide...'
+                  : 'SPIN THE WHEEL'}
             </button>
 
             <button
@@ -504,15 +562,15 @@ export const OceanGamePage: React.FC<OceanGamePageProps> = ({ onOpenSecretMessag
               }}
               className="border border-[#d5aebf] bg-[#fffaf7] px-5 py-2.5 text-xs font-semibold text-[var(--ink-plum)] transition hover:border-[var(--rose-accent)] cursor-pointer"
             >
-              My collected messages ({collection.length})
+              {isAz
+                ? `Topladığım mesajlar (${collection.length})`
+                : `My collected messages (${collection.length})`}
             </button>
           </div>
         </div>
       )}
 
-      {/* =====================================================================
-          SCENE 02 & 03 — THREE.JS OCEAN + SCULPTED BOTTLE + UNFOLDING LETTER
-         ===================================================================== */}
+      {/* SCENE 02 & 03 — THREE.JS OCEAN + SCULPTED BOTTLE + UNFOLDING LETTER */}
       {(view === 'ocean' || view === 'message') && (
         <div className="relative min-h-[450px] overflow-hidden border-4 border-[#fffdf9] bg-[#16203d] shadow-xl sm:min-h-[500px]">
           <div className="h-[450px] w-full sm:h-[500px]">
@@ -529,11 +587,26 @@ export const OceanGamePage: React.FC<OceanGamePageProps> = ({ onOpenSecretMessag
             <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-between p-5 text-center">
               <div className="pointer-events-auto border border-[#e3c9d4]/80 bg-[#fffaf7]/92 px-5 py-2 shadow-md backdrop-blur-xs">
                 <div className="font-display text-lg font-semibold text-[var(--ink-plum)]">
-                  A <span style={{ color: chosenTheme.bottleGlassHex }}>{chosenTheme.bottleName}</span>{' '}
-                  has washed ashore
+                  {isAz ? (
+                    <>
+                      Sahilə bir{' '}
+                      <span style={{ color: chosenTheme.bottleGlassHex }}>
+                        {displayBottleName}
+                      </span>{' '}
+                      çıxdı
+                    </>
+                  ) : (
+                    <>
+                      A{' '}
+                      <span style={{ color: chosenTheme.bottleGlassHex }}>
+                        {displayBottleName}
+                      </span>{' '}
+                      has washed ashore
+                    </>
+                  )}
                 </div>
                 <div className="font-hand text-base text-[var(--ink-soft)]">
-                  {chosenTheme.bottleDetail}
+                  {displayBottleDetail}
                 </div>
               </div>
 
@@ -544,11 +617,15 @@ export const OceanGamePage: React.FC<OceanGamePageProps> = ({ onOpenSecretMessag
                     onClick={handleOpenBottle}
                     className="font-hand border border-[#e6c79c] bg-[#fffdf7]/95 px-6 py-2 text-2xl text-[var(--ink-plum)] shadow-lg transition hover:scale-105 hover:border-[var(--rose-accent)] cursor-pointer"
                   >
-                    Click the bottle to uncork &amp; read ♡
+                    {isAz
+                      ? 'Qabı açmaq və oxumaq üçün kliklə ♡'
+                      : 'Click the bottle to uncork & read ♡'}
                   </button>
                 ) : (
                   <div className="font-hand border border-[#e6c79c] bg-[#fffdf7]/95 px-5 py-1.5 text-xl text-[var(--rose-accent)] shadow">
-                    Uncorking the bottle &amp; drawing out the letter...
+                    {isAz
+                      ? 'Şüşənin mantarı açılır və məktub çıxarılır...'
+                      : 'Uncorking the bottle & drawing out the letter...'}
                   </div>
                 )}
               </div>
@@ -556,7 +633,7 @@ export const OceanGamePage: React.FC<OceanGamePageProps> = ({ onOpenSecretMessag
           )}
 
           {/* Smooth Unfolding Aged Paper Letter Overlay */}
-          {view === 'message' && discovery && (
+          {view === 'message' && discovery && localizedDiscovery && (
             <div className="absolute inset-0 flex flex-col items-center justify-center overflow-y-auto bg-[#14172b]/58 p-4 backdrop-blur-[2px]">
               <div className="torn-paper-edge paper-vellum relative max-w-xl border-2 border-[#dfc095] p-6 text-center shadow-2xl animate-letter-unfold sm:p-8">
                 {/* Tiny Bottle Emblem & Whisper Line */}
@@ -566,14 +643,14 @@ export const OceanGamePage: React.FC<OceanGamePageProps> = ({ onOpenSecretMessag
                     className="font-mono-num mt-1 text-[10px] font-semibold uppercase tracking-widest"
                     style={{ color: chosenTheme.bottleGlassHex }}
                   >
-                    {chosenTheme.bottleName}
+                    {displayBottleName}
                   </span>
                 </div>
 
                 {/* Required Header Line */}
                 {discovery.kind !== 'blank' && (
                   <p className="font-hand mt-3 text-2xl text-[var(--rose-accent)]">
-                    {discovery.labelHeader}
+                    {localizedDiscovery.labelHeader}
                   </p>
                 )}
 
@@ -583,7 +660,7 @@ export const OceanGamePage: React.FC<OceanGamePageProps> = ({ onOpenSecretMessag
                     {discovery.kind !== 'blank' && <>&ldquo;</>}
                     {words.map((word, idx) => (
                       <span
-                        key={`${discovery.id}-w-${idx}`}
+                        key={`${discovery.id}-${isAz ? 'az' : 'en'}-w-${idx}`}
                         className="inline-block transition-opacity duration-300"
                         style={{ opacity: idx < revealedCount ? 1 : 0 }}
                       >
@@ -596,19 +673,28 @@ export const OceanGamePage: React.FC<OceanGamePageProps> = ({ onOpenSecretMessag
                 </blockquote>
 
                 {/* Author Attribution Below Quotation in Refined Smaller Typography */}
-                {discovery.authorLine && (
+                {localizedDiscovery.authorLine && (
                   <p
                     className="mt-4 font-display text-sm tracking-wide text-[var(--ink-soft)] transition-opacity duration-500 sm:text-base"
                     style={{ opacity: showAuthor ? 1 : 0 }}
                   >
-                    — {discovery.authorLine}
+                    — {localizedDiscovery.authorLine}
                   </p>
                 )}
 
                 {discovery.isPlaceholderNote && (
                   <p className="mt-2 text-[11px] text-[var(--ink-soft)]">
-                    Editable personal slot in{' '}
-                    <code className="bg-[#f3e1c7] px-1">src/data/bottleQuotes.js</code>
+                    {isAz ? (
+                      <>
+                        Redaktə edilə bilən şəxsi qeyd:{' '}
+                        <code className="bg-[#f3e1c7] px-1">src/data/bottleQuotes.js</code>
+                      </>
+                    ) : (
+                      <>
+                        Editable personal slot in{' '}
+                        <code className="bg-[#f3e1c7] px-1">src/data/bottleQuotes.js</code>
+                      </>
+                    )}
                   </p>
                 )}
 
@@ -624,14 +710,14 @@ export const OceanGamePage: React.FC<OceanGamePageProps> = ({ onOpenSecretMessag
                         }}
                         className="font-hand bg-[var(--rose-accent)] px-6 py-2 text-xl text-white shadow transition hover:bg-[var(--cover-burgundy)] cursor-pointer"
                       >
-                        Leave a message ♡
+                        {isAz ? 'Məktub yaz ♡' : 'Leave a message ♡'}
                       </button>
                       <button
                         type="button"
                         onClick={handleResetToWheel}
                         className="font-hand border border-[#d6b2c2] bg-[#fffaf7] px-4 py-1.5 text-lg text-[var(--ink-plum)] transition hover:border-[var(--rose-accent)] cursor-pointer"
                       >
-                        Read another letter
+                        {isAz ? 'Başqa məktub oxu' : 'Read another letter'}
                       </button>
                       <button
                         type="button"
@@ -641,7 +727,7 @@ export const OceanGamePage: React.FC<OceanGamePageProps> = ({ onOpenSecretMessag
                         }}
                         className="font-hand border border-[#d6b2c2] bg-[#fffaf7] px-4 py-1.5 text-lg text-[var(--ink-soft)] transition hover:border-[var(--rose-accent)] cursor-pointer"
                       >
-                        My collected messages
+                        {isAz ? 'Topladığım mesajlar' : 'My collected messages'}
                       </button>
                     </>
                   ) : (
@@ -651,7 +737,7 @@ export const OceanGamePage: React.FC<OceanGamePageProps> = ({ onOpenSecretMessag
                         onClick={handleResetToWheel}
                         className="font-hand bg-[var(--rose-accent)] px-5 py-1.5 text-lg text-white shadow transition hover:bg-[var(--cover-burgundy)] cursor-pointer"
                       >
-                        Read another letter
+                        {isAz ? 'Başqa məktub oxu' : 'Read another letter'}
                       </button>
                       <button
                         type="button"
@@ -663,7 +749,13 @@ export const OceanGamePage: React.FC<OceanGamePageProps> = ({ onOpenSecretMessag
                             : 'border-[#c89260] bg-[#fff7eb] text-[var(--ink-plum)] hover:border-[var(--rose-accent)]'
                         }`}
                       >
-                        {isAlreadySaved ? 'Saved to my collection ✓' : 'Save to my collection'}
+                        {isAz
+                          ? isAlreadySaved
+                            ? 'Kolleksiyamda saxlanıldı ✓'
+                            : 'Kolleksiyama yadda saxla'
+                          : isAlreadySaved
+                            ? 'Saved to my collection ✓'
+                            : 'Save to my collection'}
                       </button>
                       <button
                         type="button"
@@ -673,7 +765,9 @@ export const OceanGamePage: React.FC<OceanGamePageProps> = ({ onOpenSecretMessag
                         }}
                         className="font-hand border border-[#d6b2c2] bg-[#fffaf7] px-5 py-1.5 text-lg text-[var(--ink-soft)] transition hover:border-[var(--rose-accent)] cursor-pointer"
                       >
-                        My collected messages ({collection.length})
+                        {isAz
+                          ? `Topladığım mesajlar (${collection.length})`
+                          : `My collected messages (${collection.length})`}
                       </button>
                     </>
                   )}

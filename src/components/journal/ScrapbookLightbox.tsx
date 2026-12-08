@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 import { X } from 'lucide-react';
+import { useLanguage } from '../../i18n/LanguageContext';
 
 interface ScrapbookLightboxProps {
   src: string;
@@ -14,6 +15,7 @@ export const ScrapbookLightbox: React.FC<ScrapbookLightboxProps> = ({
   caption,
   onClose,
 }) => {
+  const { isAz } = useLanguage();
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
@@ -42,7 +44,7 @@ export const ScrapbookLightbox: React.FC<ScrapbookLightboxProps> = ({
         <button
           type="button"
           onClick={onClose}
-          aria-label="Close photo viewer"
+          aria-label={isAz ? 'Şəkil baxışını bağla' : 'Close photo viewer'}
           className="absolute top-3 right-3 z-10 inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#d9b3c3] bg-white text-[var(--ink-plum)] shadow transition hover:border-[var(--rose-accent)] active:scale-95 cursor-pointer"
         >
           <X className="h-4 w-4" aria-hidden="true" />

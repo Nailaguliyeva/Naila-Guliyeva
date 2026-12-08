@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { SECRET_MESSAGE_CONFIG } from '../../../data/journalData';
 import { journalAudio } from '../../../audio/journalAudio';
+import { useLanguage } from '../../../i18n/LanguageContext';
 
 type EnvelopeStage = 'sealed' | 'open' | 'folding' | 'sent';
 
@@ -9,6 +10,7 @@ interface SecretMessagePageProps {
 }
 
 export const SecretMessagePage: React.FC<SecretMessagePageProps> = ({ onCloseJournal }) => {
+  const { isAz } = useLanguage();
   const [stage, setStage] = useState<EnvelopeStage>('sealed');
   const [nickname, setNickname] = useState('');
   const [message, setMessage] = useState('');
@@ -29,13 +31,19 @@ export const SecretMessagePage: React.FC<SecretMessagePageProps> = ({ onCloseJou
     setErrorMsg('');
 
     if (!message.trim()) {
-      setErrorMsg('Please write a message on the letter before sending.');
+      setErrorMsg(
+        isAz
+          ? 'Göndərməzdən əvvəl zəhmət olmasa məktuba bir mesaj yazın.'
+          : 'Please write a message on the letter before sending.'
+      );
       return;
     }
 
     if (isPlaceholderEndpoint) {
       setErrorMsg(
-        'Delivery is not configured yet: replace YOUR_FORMSPREE_ID in src/data/journalData.ts with your real Formspree endpoint so letters deliver to your inbox.'
+        isAz
+          ? 'Çatdırılma hələ quraşdırılmayıb: məktubların gəlməsi üçün src/data/journalData.ts faylında YOUR_FORMSPREE_ID hissəsini öz real Formspree ünvanınızla əvəz edin.'
+          : 'Delivery is not configured yet: replace YOUR_FORMSPREE_ID in src/data/journalData.ts with your real Formspree endpoint so letters deliver to your inbox.'
       );
       return;
     }
@@ -67,7 +75,9 @@ export const SecretMessagePage: React.FC<SecretMessagePageProps> = ({ onCloseJou
       }, 900);
     } catch {
       setErrorMsg(
-        'Could not send right now. Please check your Formspree endpoint and internet connection.'
+        isAz
+          ? 'Hazırda göndərmək mümkün olmadı. Formspree ünvanınızı və internet bağlantınızı yoxlayın.'
+          : 'Could not send right now. Please check your Formspree endpoint and internet connection.'
       );
     } finally {
       setSending(false);
@@ -79,14 +89,14 @@ export const SecretMessagePage: React.FC<SecretMessagePageProps> = ({ onCloseJou
       <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-dashed border-[#d9b3c3] pb-3">
         <div>
           <span className="font-mono-num text-xs uppercase tracking-wider text-[var(--rose-accent)]">
-            Chapter 06 · Final Page
+            {isAz ? 'Fəsil 06 · Son Səhifə' : 'Chapter 06 · Final Page'}
           </span>
           <h2 className="font-display text-3xl font-semibold text-[var(--ink-plum)] sm:text-4xl">
-            Send me a secret message
+            {isAz ? 'Mənə gizli məktub göndər' : 'Send me a secret message'}
           </h2>
         </div>
         <span className="font-hand text-xl text-[var(--rose-accent)]">
-          sealed blush pink envelope
+          {isAz ? 'möhürlənmiş çəhrayı zərf' : 'sealed blush pink envelope'}
         </span>
       </div>
 
@@ -119,14 +129,17 @@ export const SecretMessagePage: React.FC<SecretMessagePageProps> = ({ onCloseJou
             </div>
 
             <h3 className="font-hand relative z-10 text-3xl text-[var(--ink-plum)] sm:text-4xl">
-              &ldquo;Psst... have something to tell me?&rdquo;
+              {isAz
+                ? '“Psst... mənə demək istədiyin bir söz var?”'
+                : '“Psst... have something to tell me?”'}
             </h3>
             <p className="relative z-10 mt-2 text-sm leading-relaxed text-[var(--ink-soft)]">
-              It can be a thought, a compliment, a suggestion, or simply a hello. I&apos;m
-              listening!
+              {isAz
+                ? 'Bu bir fikir, xoş söz, təklif və ya sadəcə bir salam ola bilər. Səni dinləyirəm!'
+                : "It can be a thought, a compliment, a suggestion, or simply a hello. I'm listening!"}
             </p>
             <div className="font-mono-num relative z-10 mt-6 text-xs font-semibold text-[var(--rose-accent)]">
-              Break the wax seal to open →
+              {isAz ? 'Açmaq üçün mum möhürü qır →' : 'Break the wax seal to open →'}
             </div>
           </button>
         </div>
@@ -148,13 +161,15 @@ export const SecretMessagePage: React.FC<SecretMessagePageProps> = ({ onCloseJou
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="flex items-center justify-between border-b border-dashed border-[#d9b3c3] pb-2">
-              <span className="font-hand text-3xl text-[var(--rose-accent)]">Dear Naila,</span>
+              <span className="font-hand text-3xl text-[var(--rose-accent)]">
+                {isAz ? 'Əziz Nailə,' : 'Dear Naila,'}
+              </span>
               <button
                 type="button"
                 onClick={() => setStage('sealed')}
                 className="text-xs font-medium text-[var(--ink-soft)] underline cursor-pointer"
               >
-                Seal envelope back
+                {isAz ? 'Zərfi geri möhürlə' : 'Seal envelope back'}
               </button>
             </div>
 
@@ -163,14 +178,18 @@ export const SecretMessagePage: React.FC<SecretMessagePageProps> = ({ onCloseJou
                 htmlFor="secret-msg-body"
                 className="mb-1 block text-xs font-semibold text-[var(--ink-soft)]"
               >
-                Your message
+                {isAz ? 'Mesajın' : 'Your message'}
               </label>
               <textarea
                 id="secret-msg-body"
                 rows={4}
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
-                placeholder="Write a thought, a compliment, a suggestion, or simply a hello..."
+                placeholder={
+                  isAz
+                    ? 'Bir fikir, xoş söz, təklif və ya sadəcə salam yaz...'
+                    : 'Write a thought, a compliment, a suggestion, or simply a hello...'
+                }
                 className="w-full border border-[#d6b2c2] bg-white/90 p-3.5 text-sm text-[var(--ink-plum)] placeholder:text-[var(--ink-soft)]/70 focus:border-[var(--rose-accent)] focus:outline-none"
               />
             </div>
@@ -180,14 +199,16 @@ export const SecretMessagePage: React.FC<SecretMessagePageProps> = ({ onCloseJou
                 htmlFor="secret-nickname"
                 className="mb-1 block text-xs font-semibold text-[var(--ink-soft)]"
               >
-                Nickname (optional — leave blank to send anonymously)
+                {isAz
+                  ? 'Ləqəb (istəyə bağlı — anonim göndərmək üçün boş buraxın)'
+                  : 'Nickname (optional — leave blank to send anonymously)'}
               </label>
               <input
                 id="secret-nickname"
                 type="text"
                 value={nickname}
                 onChange={(e) => setNickname(e.target.value)}
-                placeholder="Anonymous friend"
+                placeholder={isAz ? 'Anonim dost' : 'Anonymous friend'}
                 className="w-full border border-[#d6b2c2] bg-white/90 px-3.5 py-2.5 text-sm text-[var(--ink-plum)] placeholder:text-[var(--ink-soft)]/70 focus:border-[var(--rose-accent)] focus:outline-none"
               />
             </div>
@@ -200,16 +221,26 @@ export const SecretMessagePage: React.FC<SecretMessagePageProps> = ({ onCloseJou
 
             <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
               <p className="text-[11px] text-[var(--ink-soft)]">
-                {isPlaceholderEndpoint
-                  ? 'Formspree ID needed in src/data/journalData.ts before live delivery.'
-                  : 'Connected to your configured Formspree static delivery endpoint.'}
+                {isAz
+                  ? isPlaceholderEndpoint
+                    ? 'Canlı çatdırılma üçün src/data/journalData.ts faylında Formspree ID tələb olunur.'
+                    : 'Statik Formspree çatdırılma ünvanınıza qoşulub.'
+                  : isPlaceholderEndpoint
+                    ? 'Formspree ID needed in src/data/journalData.ts before live delivery.'
+                    : 'Connected to your configured Formspree static delivery endpoint.'}
               </p>
               <button
                 type="submit"
                 disabled={sending}
                 className="bg-[var(--rose-accent)] px-6 py-2.5 text-xs font-semibold text-white shadow transition hover:bg-[var(--cover-burgundy)] disabled:opacity-60 cursor-pointer"
               >
-                {sending ? 'Folding & sending...' : 'Send my little secret ♡'}
+                {isAz
+                  ? sending
+                    ? 'Qatlanır və göndərilir...'
+                    : 'Gizli qeydimi göndər ♡'
+                  : sending
+                    ? 'Folding & sending...'
+                    : 'Send my little secret ♡'}
               </button>
             </div>
           </form>
@@ -220,11 +251,12 @@ export const SecretMessagePage: React.FC<SecretMessagePageProps> = ({ onCloseJou
       {stage === 'sent' && (
         <div className="torn-paper-edge paper-vellum mx-auto max-w-lg border border-[#dfc1a5] p-8 text-center shadow-lg animate-handwrite">
           <div className="mb-3 font-hand text-3xl text-[var(--rose-accent)]" aria-hidden="true">
-            ♡ Sealed &amp; Sent
+            {isAz ? '♡ Möhürləndi və Göndərildi' : '♡ Sealed & Sent'}
           </div>
           <p className="font-hand text-3xl leading-relaxed text-[var(--ink-plum)]">
-            &ldquo;Your little message is on its way! Thank you for leaving a piece of your thoughts
-            in my journal.&rdquo;
+            {isAz
+              ? '“Kiçik mesajın yoldadır! Jurnalımın səhifələrində düşüncələrindən bir parça buraxdığın üçün təşəkkür edirəm.”'
+              : '“Your little message is on its way! Thank you for leaving a piece of your thoughts in my journal.”'}
           </p>
           <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
             <button
@@ -232,7 +264,7 @@ export const SecretMessagePage: React.FC<SecretMessagePageProps> = ({ onCloseJou
               onClick={() => setStage('sealed')}
               className="border border-[#d6b2c2] bg-[#fff5f8] px-5 py-2 text-xs font-semibold text-[var(--rose-accent)] hover:border-[var(--rose-accent)] cursor-pointer"
             >
-              Write another note
+              {isAz ? 'Başqa qeyd yaz' : 'Write another note'}
             </button>
             {onCloseJournal && (
               <button
@@ -240,7 +272,7 @@ export const SecretMessagePage: React.FC<SecretMessagePageProps> = ({ onCloseJou
                 onClick={onCloseJournal}
                 className="bg-[var(--rose-accent)] px-5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-[var(--cover-burgundy)] cursor-pointer"
               >
-                Close the journal ♡
+                {isAz ? 'Jurnalı bağla ♡' : 'Close the journal ♡'}
               </button>
             )}
           </div>
@@ -251,14 +283,16 @@ export const SecretMessagePage: React.FC<SecretMessagePageProps> = ({ onCloseJou
       {onCloseJournal && stage !== 'sent' && (
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-dotted border-[#d9b3c3] pt-4">
           <p className="font-hand text-xl text-[var(--ink-soft)]">
-            Finished wandering through these pages?
+            {isAz
+              ? 'Bu səhifələrdə gəzintini tamamladın?'
+              : 'Finished wandering through these pages?'}
           </p>
           <button
             type="button"
             onClick={onCloseJournal}
             className="border border-[#cf9db2] bg-[#fff8fa] px-4 py-2 text-xs font-semibold text-[var(--rose-accent)] shadow-xs transition hover:border-[var(--rose-accent)] hover:bg-white cursor-pointer"
           >
-            Close the journal cover ♡
+            {isAz ? 'Jurnalın qapağını bağla ♡' : 'Close the journal cover ♡'}
           </button>
         </div>
       )}

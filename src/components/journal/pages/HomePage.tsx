@@ -2,17 +2,27 @@ import React, { useState } from 'react';
 import { ZoomIn } from 'lucide-react';
 import { PROFILE, SCENE_ASSETS } from '../../../data/journalData';
 import { journalAudio } from '../../../audio/journalAudio';
+import { useLanguage } from '../../../i18n/LanguageContext';
+import { AZ_PROFILE } from '../../../i18n/azData';
 import { ScrapbookLightbox } from '../ScrapbookLightbox';
 import { RevealOnScroll, useDecorativeParallax } from '../RevealOnScroll';
 import { SignatureButterfly } from '../SignatureButterfly';
 
 export const HomePage: React.FC = () => {
+  const { isAz } = useLanguage();
   const [lampOn, setLampOn] = useState(false);
   const [noteUnfolded, setNoteUnfolded] = useState(false);
   const [photoIndex, setPhotoIndex] = useState<0 | 1>(0);
   const [primaryBroken, setPrimaryBroken] = useState(false);
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const floralParallaxRef = useDecorativeParallax(12);
+
+  const fullName = isAz ? AZ_PROFILE.fullName : PROFILE.fullName;
+  const university = isAz ? AZ_PROFILE.university : PROFILE.university;
+  const course = isAz ? AZ_PROFILE.course : PROFILE.course;
+  const polaroidCaption = isAz ? AZ_PROFILE.polaroidCaption : PROFILE.polaroidCaption;
+  const welcomeQuote = isAz ? AZ_PROFILE.welcomeQuote : PROFILE.welcomeQuote;
+  const foldedWelcomeNote = isAz ? AZ_PROFILE.foldedWelcomeNote : PROFILE.foldedWelcomeNote;
 
   const activePhotoSrc =
     photoIndex === 0
@@ -128,12 +138,12 @@ export const HomePage: React.FC = () => {
                 journalAudio.playSparkle(2);
                 setLightboxOpen(true);
               }}
-              aria-label="Inspect portrait photograph in full view"
+              aria-label={isAz ? 'Portret şəklinə tam ölçüdə bax' : 'Inspect portrait photograph in full view'}
               className="group relative block w-full overflow-hidden border border-[#eed7e0] bg-[#fceef3] cursor-pointer"
             >
               <img
                 src={activePhotoSrc}
-                alt="Naila Guliyeva portrait"
+                alt={fullName}
                 referrerPolicy="no-referrer"
                 onError={() => {
                   if (photoIndex === 0) setPrimaryBroken(true);
@@ -144,13 +154,13 @@ export const HomePage: React.FC = () => {
               />
               <span className="absolute right-2 bottom-2 inline-flex items-center gap-1 rounded bg-[#28141e]/75 px-2 py-1 text-[10px] font-medium text-white opacity-0 transition-opacity group-hover:opacity-100">
                 <ZoomIn className="h-3 w-3" aria-hidden="true" />
-                View
+                {isAz ? 'Bax' : 'View'}
               </span>
             </button>
 
             <div className="mt-3 flex items-center justify-between gap-2 px-1">
               <p className="font-hand text-2xl text-[var(--ink-plum)]">
-                {PROFILE.polaroidCaption}
+                {polaroidCaption}
               </p>
               <button
                 type="button"
@@ -158,7 +168,7 @@ export const HomePage: React.FC = () => {
                   journalAudio.playPaperRustle();
                   setPhotoIndex((p) => (p === 0 ? 1 : 0));
                 }}
-                title="Switch between Naila's Polaroid snapshots"
+                title={isAz ? 'Nailənin Polaroid şəkilləri arasında keçid et' : "Switch between Naila's Polaroid snapshots"}
                 className="font-mono-num shrink-0 border border-[#dfc1cd] bg-[#fff6f9] px-2 py-0.5 text-[10px] font-semibold text-[var(--rose-accent)] transition hover:border-[var(--rose-accent)] cursor-pointer"
               >
                 {photoIndex + 1}/2 ↺
@@ -166,18 +176,22 @@ export const HomePage: React.FC = () => {
             </div>
           </div>
 
-          {/* Handwritten Fountain-Pen SVG Signature + Signature Butterfly */}
+          {/* Handwritten Fountain-Pen SVG Signature + Signature Butterfly + Desk Sticker */}
           <div className="relative mt-6 text-center">
             <div className="absolute -top-3 -right-7 z-20">
               <SignatureButterfly
                 size="sm"
-                hiddenThought="Every big dream starts as a quiet sketch on a blank page ♡"
+                hiddenThought={
+                  isAz
+                    ? 'Hər böyük xəyal boş bir səhifədə sakit bir eskiz kimi başlayır ♡'
+                    : 'Every big dream starts as a quiet sketch on a blank page ♡'
+                }
               />
             </div>
             <svg
               viewBox="0 0 280 70"
               className="mx-auto h-14 w-60 text-[var(--rose-accent)]"
-              aria-label="Handwritten signature of Naila Guliyeva"
+              aria-label={isAz ? 'Nailə Quliyevanın əl yazısı imzası' : 'Handwritten signature of Naila Guliyeva'}
             >
               <path
                 d="M20 48 C24 18, 32 14, 36 44 C40 22, 50 20, 54 41 C60 30, 70 30, 74 43 C80 24, 84 14, 86 45 M96 35 C106 27, 116 35, 110 45 C104 49, 96 41, 106 35 M126 21 C124 37, 130 47, 142 37 C154 25, 156 45, 168 37 C178 29, 186 45, 200 35 C216 25, 228 45, 248 29"
@@ -189,7 +203,22 @@ export const HomePage: React.FC = () => {
               />
             </svg>
             <div className="font-hand text-xl text-[var(--ink-soft)]">
-              {PROFILE.fullName}
+              {fullName}
+            </div>
+
+            <div className="mt-3 flex items-center justify-center gap-4">
+              <img
+                src="/assets/aistudio/Pin_de_Tori_Machado_em_Instagram___Cita__es_positivas__Adesivos_sticker_1663_690e32a4.jpg"
+                alt="Pretty girls study hard sticker"
+                loading="lazy"
+                className="pointer-events-none h-16 w-28 -rotate-3 object-contain mix-blend-multiply drop-shadow-xs"
+              />
+              <img
+                src="/assets/aistudio/laptop_sticker_aesthetic___sabrina_carpenter_busy_woman_93075f98.jpg"
+                alt="Busy Woman sticker"
+                loading="lazy"
+                className="pointer-events-none h-14 w-24 rotate-3 object-contain mix-blend-multiply drop-shadow-xs"
+              />
             </div>
           </div>
         </RevealOnScroll>
@@ -199,13 +228,13 @@ export const HomePage: React.FC = () => {
           <div className="flex items-start justify-between gap-4 border-b border-dashed border-[#d9b4c4] pb-4">
             <div className="pt-2">
               <span className="font-mono-num text-xs uppercase tracking-wider text-[var(--rose-accent)]">
-                Chapter 01 · Home
+                {isAz ? 'Fəsil 01 · Ana Səhifə' : 'Chapter 01 · Home'}
               </span>
               <h1 className="font-display mt-1 text-4xl font-semibold text-[var(--ink-plum)] sm:text-5xl">
-                {PROFILE.fullName}
+                {fullName}
               </h1>
               <p className="mt-1 text-xs font-medium text-[var(--ink-soft)]">
-                {PROFILE.university} · {PROFILE.course}
+                {university} · {course}
               </p>
             </div>
 
@@ -216,9 +245,13 @@ export const HomePage: React.FC = () => {
                 onClick={toggleLamp}
                 aria-pressed={lampOn}
                 aria-label={
-                  lampOn
-                    ? 'Switch off vintage hanging lamp'
-                    : 'Pull brass chain to switch on vintage hanging lamp'
+                  isAz
+                    ? lampOn
+                      ? 'Asma lampanı söndür'
+                      : 'Asma lampanı yandırmaq üçün mis zənciri çək'
+                    : lampOn
+                      ? 'Switch off vintage hanging lamp'
+                      : 'Pull brass chain to switch on vintage hanging lamp'
                 }
                 className="group flex flex-col items-center focus-visible:outline-2 focus-visible:outline-[var(--rose-accent)] cursor-pointer"
               >
@@ -263,7 +296,13 @@ export const HomePage: React.FC = () => {
                   </g>
                 </svg>
                 <span className="font-hand -mt-2 text-lg font-semibold text-[var(--rose-accent)]">
-                  {lampOn ? 'Lamp glowing ✦' : 'Pull chain'}
+                  {isAz
+                    ? lampOn
+                      ? 'Lampa işıq saçır ✦'
+                      : 'Zənciri çək'
+                    : lampOn
+                      ? 'Lamp glowing ✦'
+                      : 'Pull chain'}
                 </span>
               </button>
             </div>
@@ -277,7 +316,7 @@ export const HomePage: React.FC = () => {
             />
             <blockquote className="torn-paper-edge paper-vellum border border-[#e3c79e] p-6 shadow-md">
               <p className="font-hand text-2xl leading-relaxed text-[var(--ink-plum)] sm:text-3xl">
-                &ldquo;{PROFILE.welcomeQuote}&rdquo;
+                &ldquo;{welcomeQuote}&rdquo;
               </p>
             </blockquote>
           </div>
@@ -303,22 +342,28 @@ export const HomePage: React.FC = () => {
                 </span>
                 <div>
                   <div className="font-display text-xl font-semibold text-[var(--ink-plum)]">
-                    A folded welcome note inside
+                    {isAz ? 'İçəridə qatlanmış xoş gəlmisiniz qeydi' : 'A folded welcome note inside'}
                   </div>
                   <div className="text-xs text-[var(--ink-soft)]">
-                    {noteUnfolded ? 'Click to fold back into the envelope' : 'Click to open the envelope'}
+                    {isAz
+                      ? noteUnfolded
+                        ? 'Zərfə geri qatlamaq üçün kliklə'
+                        : 'Zərfi açmaq üçün kliklə'
+                      : noteUnfolded
+                        ? 'Click to fold back into the envelope'
+                        : 'Click to open the envelope'}
                   </div>
                 </div>
               </div>
               <span className="font-hand text-xl text-[var(--rose-accent)]">
-                {noteUnfolded ? 'Fold back' : 'Open note →'}
+                {isAz ? (noteUnfolded ? 'Geri qatla' : 'Qeydi aç →') : noteUnfolded ? 'Fold back' : 'Open note →'}
               </span>
             </button>
 
             {noteUnfolded && (
               <div className="paper-lined torn-bottom-edge mt-2 border border-[#e0becb] p-6 shadow-lg animate-letter-unfold">
                 <p className="font-hand text-2xl leading-relaxed text-[#422330]">
-                  {PROFILE.foldedWelcomeNote}
+                  {foldedWelcomeNote}
                 </p>
               </div>
             )}
@@ -329,8 +374,8 @@ export const HomePage: React.FC = () => {
       {lightboxOpen && (
         <ScrapbookLightbox
           src={activePhotoSrc}
-          alt="Naila Guliyeva portrait"
-          caption={PROFILE.polaroidCaption}
+          alt={fullName}
+          caption={polaroidCaption}
           onClose={() => setLightboxOpen(false)}
         />
       )}

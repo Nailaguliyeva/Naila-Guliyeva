@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Bookmark, ChevronLeft, ChevronRight, Sparkles } from 'lucide-react';
 import { journalAudio } from '../../audio/journalAudio';
+import { useLanguage } from '../../i18n/LanguageContext';
 
 interface BookReflectionsSlipProps {
   bookId: string;
@@ -16,6 +17,7 @@ export const BookReflectionsSlip: React.FC<BookReflectionsSlipProps> = ({
   bookId,
   reflections,
 }) => {
+  const { isAz } = useLanguage();
   const [index, setIndex] = useState(0);
 
   useEffect(() => {
@@ -40,7 +42,7 @@ export const BookReflectionsSlip: React.FC<BookReflectionsSlipProps> = ({
         <div className="flex items-center gap-1.5">
           <Sparkles className="h-3.5 w-3.5 text-[var(--rose-accent)]" aria-hidden="true" />
           <h5 className="font-display text-lg font-semibold text-[var(--ink-plum)]">
-            Little Words, Lasting Impressions
+            {isAz ? 'Kiçik Sözlər, Dərin İzlər' : 'Little Words, Lasting Impressions'}
           </h5>
         </div>
         <span className="font-mono-num text-[10px] text-[var(--ink-soft)]">
@@ -49,7 +51,9 @@ export const BookReflectionsSlip: React.FC<BookReflectionsSlipProps> = ({
       </div>
 
       <p className="font-mono-num text-[10px] leading-snug text-[var(--ink-soft)]">
-        Original reflections inspired by the book (not author quotes)
+        {isAz
+          ? 'Kitabdan ilhamlanan orijinal düşüncələr (müəllif sitatı deyil)'
+          : 'Original reflections inspired by the book (not author quotes)'}
       </p>
 
       {/* Vintage Paper Slip with Decorative Bookmark Ribbon, Washi Tape, Flower & Stars */}
@@ -74,7 +78,7 @@ export const BookReflectionsSlip: React.FC<BookReflectionsSlipProps> = ({
         <div className="mb-1 flex items-center gap-1.5 text-[11px] text-[var(--rose-accent)]">
           <span aria-hidden="true">✧</span>
           <span className="font-mono-num text-[10px] uppercase tracking-wider">
-            Reflection 0{index + 1}
+            {isAz ? `Düşüncə 0${index + 1}` : `Reflection 0${index + 1}`}
           </span>
           <span aria-hidden="true">✿</span>
         </div>
@@ -98,14 +102,14 @@ export const BookReflectionsSlip: React.FC<BookReflectionsSlipProps> = ({
         <button
           type="button"
           onClick={() => handleSelect(index - 1)}
-          aria-label="Previous reflection"
+          aria-label={isAz ? 'Əvvəlki düşüncə' : 'Previous reflection'}
           className="inline-flex items-center gap-1 border border-[#d6b2c2] bg-white px-2.5 py-1 text-[11px] font-medium text-[var(--ink-plum)] transition hover:border-[var(--rose-accent)] cursor-pointer"
         >
           <ChevronLeft className="h-3 w-3" aria-hidden="true" />
-          <span>Prev</span>
+          <span>{isAz ? 'Əvvəlki' : 'Prev'}</span>
         </button>
 
-        <div className="flex items-center gap-1" role="tablist" aria-label="Choose reflection">
+        <div className="flex items-center gap-1" role="tablist" aria-label={isAz ? 'Düşüncə seçin' : 'Choose reflection'}>
           {reflections.map((_, idx) => {
             const active = idx === index;
             return (
@@ -114,7 +118,7 @@ export const BookReflectionsSlip: React.FC<BookReflectionsSlipProps> = ({
                 type="button"
                 role="tab"
                 aria-selected={active}
-                aria-label={`Reflection ${idx + 1}`}
+                aria-label={isAz ? `Düşüncə ${idx + 1}` : `Reflection ${idx + 1}`}
                 onClick={() => handleSelect(idx)}
                 className={`h-6 w-6 border font-mono-num text-[11px] transition cursor-pointer ${
                   active
@@ -131,10 +135,10 @@ export const BookReflectionsSlip: React.FC<BookReflectionsSlipProps> = ({
         <button
           type="button"
           onClick={() => handleSelect(index + 1)}
-          aria-label="Next reflection"
+          aria-label={isAz ? 'Növbəti düşüncə' : 'Next reflection'}
           className="inline-flex items-center gap-1 border border-[#d6b2c2] bg-white px-2.5 py-1 text-[11px] font-medium text-[var(--ink-plum)] transition hover:border-[var(--rose-accent)] cursor-pointer"
         >
-          <span>Next</span>
+          <span>{isAz ? 'Növbəti' : 'Next'}</span>
           <ChevronRight className="h-3 w-3" aria-hidden="true" />
         </button>
       </div>

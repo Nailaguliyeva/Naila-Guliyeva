@@ -4,6 +4,8 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { BOOK_COLLECTION, type BookItem } from '../../data/journalData';
 import { journalAudio } from '../../audio/journalAudio';
+import { useLanguage } from '../../i18n/LanguageContext';
+import { AZ_BOOKS } from '../../i18n/azData';
 import { BookReflectionsSlip } from './BookReflectionsSlip';
 
 const isSoftwareGl = (() => {
@@ -177,6 +179,7 @@ function createCoverSlotTexture(book: BookItem): THREE.CanvasTexture {
 }
 
 export const Bookshelf3D: React.FC = () => {
+  const { isAz } = useLanguage();
   const mountRef = useRef<HTMLDivElement | null>(null);
   const [selectedBook, setSelectedBook] = useState<BookItem | null>(BOOK_COLLECTION[0]);
   const [hoveredTitle, setHoveredTitle] = useState<string | null>(null);
@@ -184,6 +187,7 @@ export const Bookshelf3D: React.FC = () => {
 
   const selectedIdRef = useRef<string | null>(BOOK_COLLECTION[0].id);
   selectedIdRef.current = selectedBook?.id ?? null;
+  const selectedBookAz = selectedBook ? AZ_BOOKS[selectedBook.id] : undefined;
 
   useEffect(() => {
     const container = mountRef.current;
@@ -659,13 +663,19 @@ export const Bookshelf3D: React.FC = () => {
         <div className="relative overflow-hidden border-2 border-[#d4aebf] bg-[#f8eaef] shadow-inner">
           {contextLost ? (
             <div className="flex h-[370px] items-center justify-center p-6 text-center text-sm text-[var(--ink-soft)]">
-              3D context paused — select a book title on the right to inspect details.
+              {isAz
+                ? '3D görünüş dayandırıldı — ətraflı məlumat üçün sağdan kitab adını seçin.'
+                : '3D context paused — select a book title on the right to inspect details.'}
             </div>
           ) : (
             <div
               ref={mountRef}
               className="h-[370px] w-full"
-              aria-label="Interactive Three.js 3D bookshelf. Hover to slide a book forward, click to turn its cover toward you."
+              aria-label={
+                isAz
+                  ? 'İnteraktiv Three.js 3D kitab rəfi. Kitabı irəli çəkmək üçün üzərinə gəlin, üz qabığını çevirmək üçün klikləyin.'
+                  : 'Interactive Three.js 3D bookshelf. Hover to slide a book forward, click to turn its cover toward you.'
+              }
             />
           )}
 
@@ -676,8 +686,9 @@ export const Bookshelf3D: React.FC = () => {
           )}
         </div>
         <p className="mt-2 text-xs text-[var(--ink-soft)]">
-          Hover any spine to slide a book gently forward, click to rotate its cover toward you, or
-          drag softly to change the viewing angle.
+          {isAz
+            ? 'Kitabı irəli sürüşdürmək üçün kötüyünün üzərinə gəlin, üz qabığını özünüzə çevirmək üçün klikləyin və ya baxış bucağını dəyişmək üçün yumşaq şəkildə sürüşdürün.'
+            : 'Hover any spine to slide a book gently forward, click to rotate its cover toward you, or drag softly to change the viewing angle.'}
         </p>
       </div>
 
@@ -687,11 +698,13 @@ export const Bookshelf3D: React.FC = () => {
           <div className="space-y-3.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="font-mono-num text-[11px] font-semibold uppercase tracking-wider text-[var(--rose-accent)]">
-                Naila&apos;s Bookshelf · Library Card
+                {isAz ? 'Nailənin Kitab Rəfi · Kitabxana Kartı' : "Naila's Bookshelf · Library Card"}
               </span>
-              {selectedBook.collectionTag && (
+              {(isAz && selectedBookAz?.collectionTag ? selectedBookAz.collectionTag : selectedBook.collectionTag) && (
                 <span className="font-hand border border-dashed border-[#cfa3b6] bg-[#fff5f9] px-2 py-0.5 text-sm leading-none text-[var(--rose-accent)]">
-                  {selectedBook.collectionTag}
+                  {isAz && selectedBookAz?.collectionTag
+                    ? selectedBookAz.collectionTag
+                    : selectedBook.collectionTag}
                 </span>
               )}
             </div>
@@ -701,7 +714,7 @@ export const Bookshelf3D: React.FC = () => {
               {selectedBook.coverImage ? (
                 <img
                   src={selectedBook.coverImage}
-                  alt={`${selectedBook.displayTitle ?? selectedBook.title} cover`}
+                  alt={`${(isAz && selectedBookAz?.displayTitle) || selectedBook.displayTitle || selectedBook.title}`}
                   className="h-32 w-22 shrink-0 border border-[#d8b4c4] object-cover shadow-md"
                 />
               ) : (
@@ -715,20 +728,29 @@ export const Bookshelf3D: React.FC = () => {
 
               <div className="min-w-0 flex-1 space-y-1">
                 <h4 className="font-display text-2xl font-semibold leading-tight text-[var(--ink-plum)]">
-                  {selectedBook.displayTitle ?? selectedBook.title}
+                  {(isAz && selectedBookAz?.displayTitle) ||
+                    selectedBook.displayTitle ||
+                    selectedBook.title}
                 </h4>
                 <p className="text-xs font-medium text-[var(--ink-soft)]">
-                  Author: <span className="text-[var(--ink-plum)]">{selectedBook.author}</span>
+                  {isAz ? 'Müəllif:' : 'Author:'}{' '}
+                  <span className="text-[var(--ink-plum)]">{selectedBook.author}</span>
                 </p>
                 <div className="pt-1">
                   <div className="font-mono-num text-[10px] uppercase tracking-wider text-[var(--ink-soft)]">
-                    My rating
+                    {isAz ? 'Mənim qiymətim' : 'My rating'}
                   </div>
                   <div
                     className="text-sm font-semibold tracking-wide text-[#c88227]"
-                    aria-label={`My rating: ${selectedBook.rating} out of 5`}
+                    aria-label={
+                      isAz
+                        ? `Mənim qiymətim: 5 üzərindən ${selectedBook.rating}`
+                        : `My rating: ${selectedBook.rating} out of 5`
+                    }
                   >
-                    {selectedBook.ratingDisplay}
+                    {isAz && selectedBookAz
+                      ? selectedBookAz.ratingDisplay
+                      : selectedBook.ratingDisplay}
                   </div>
                 </div>
               </div>
@@ -737,24 +759,26 @@ export const Bookshelf3D: React.FC = () => {
             {/* Book / Series Synopsis */}
             <div className="border-l-2 border-[#d48ba6] bg-[#fffaf7]/85 pl-3.5 pr-2 py-2">
               <div className="font-mono-num text-[10px] font-semibold uppercase tracking-wider text-[var(--rose-accent)]">
-                {selectedBook.synopsisLabel}
+                {isAz && selectedBookAz ? selectedBookAz.synopsisLabel : selectedBook.synopsisLabel}
               </div>
               <p className="mt-1 text-xs leading-relaxed text-[var(--ink-plum)]">
-                {selectedBook.synopsis}
+                {isAz && selectedBookAz ? selectedBookAz.synopsis : selectedBook.synopsis}
               </p>
             </div>
 
             {/* Little Words, Lasting Impressions — Vintage Paper Slip Reflections */}
             <BookReflectionsSlip
               bookId={selectedBook.id}
-              reflections={selectedBook.reflections}
+              reflections={
+                isAz && selectedBookAz ? selectedBookAz.reflections : selectedBook.reflections
+              }
             />
           </div>
         ) : null}
 
         <div className="border-t border-dashed border-[#d9b3c3] pt-3">
           <div className="mb-2 text-xs font-semibold text-[var(--ink-plum)]">
-            Pick a book from the shelf:
+            {isAz ? 'Rəfdən kitab seçin:' : 'Pick a book from the shelf:'}
           </div>
           <div className="flex flex-wrap gap-1.5">
             {BOOK_COLLECTION.map((book) => (

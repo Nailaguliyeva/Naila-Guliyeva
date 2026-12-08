@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import { OCEAN_WHEEL_THEMES, type OceanBottleTheme } from '../../data/journalData';
+import { useLanguage } from '../../i18n/LanguageContext';
+import { AZ_BOTTLE_QUOTES, AZ_NAILA_THOUGHTS, AZ_WHEEL_THEMES } from '../../i18n/azData';
 
 export interface CollectedBottleEntry {
   id: string;
@@ -98,11 +100,38 @@ export const KeepsakeBottleShelf: React.FC<KeepsakeBottleShelfProps> = ({
   onBackToWheel,
   onClearCollection,
 }) => {
+  const { isAz } = useLanguage();
   const [selectedEntry, setSelectedEntry] = useState<CollectedBottleEntry | null>(null);
   const [confirmClear, setConfirmClear] = useState(false);
 
+  const resolveEntry = (item: CollectedBottleEntry) => {
+    const azTheme = AZ_WHEEL_THEMES[item.bottleId];
+    const bottleName = isAz && azTheme ? azTheme.bottleName : item.bottleName;
+    if (!isAz) {
+      return {
+        bottleName,
+        text: item.text,
+        authorLine: item.authorLine,
+      };
+    }
+    if (item.kind === 'naila') {
+      return {
+        bottleName,
+        text: AZ_NAILA_THOUGHTS[item.id] ?? item.text,
+        authorLine: null,
+      };
+    }
+    const azQ = AZ_BOTTLE_QUOTES[item.id];
+    return {
+      bottleName,
+      text: azQ ? azQ.text : item.text,
+      authorLine: azQ ? azQ.author : item.authorLine,
+    };
+  };
+
   if (selectedEntry) {
     const theme = getThemeForEntry(selectedEntry.bottleId);
+    const resolved = resolveEntry(selectedEntry);
     return (
       <div className="paper-vellum relative border border-[#dec09f] p-6 shadow-md sm:p-8">
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-dashed border-[#d8b89b] pb-3">
@@ -113,10 +142,10 @@ export const KeepsakeBottleShelf: React.FC<KeepsakeBottleShelfProps> = ({
                 className="font-mono-num text-[11px] font-semibold uppercase tracking-widest"
                 style={{ color: theme.bottleGlassHex }}
               >
-                {selectedEntry.bottleName} · Preserved Keepsake
+                {resolved.bottleName} · {isAz ? 'Qorunmuş Xatirə' : 'Preserved Keepsake'}
               </div>
               <div className="font-hand text-xl text-[var(--ink-soft)]">
-                Reopened from your ocean shelf
+                {isAz ? 'Okean rəfindən yenidən açıldı' : 'Reopened from your ocean shelf'}
               </div>
             </div>
           </div>
@@ -126,26 +155,30 @@ export const KeepsakeBottleShelf: React.FC<KeepsakeBottleShelfProps> = ({
             onClick={() => setSelectedEntry(null)}
             className="border border-[#d5aebf] bg-[#fffaf7] px-4 py-1.5 text-xs font-semibold text-[var(--ink-plum)] transition hover:border-[var(--rose-accent)] cursor-pointer"
           >
-            ← Back to shelf
+            {isAz ? '← Rəfə qayıt' : '← Back to shelf'}
           </button>
         </div>
 
         <div className="torn-paper-edge mx-auto max-w-xl border border-[#e3c79f] bg-[#fff9ef] p-6 text-center shadow-lg animate-letter-unfold sm:p-8">
           <p className="font-hand text-2xl text-[var(--rose-accent)]">
-            {selectedEntry.kind === 'naila'
-              ? 'A little thought from Naila ♡'
-              : 'Perhaps this was meant for you...'}
+            {isAz
+              ? selectedEntry.kind === 'naila'
+                ? 'Nailədən kiçik bir düşüncə ♡'
+                : 'Bəlkə bu məktub elə sənə ünvanlanıb...'
+              : selectedEntry.kind === 'naila'
+                ? 'A little thought from Naila ♡'
+                : 'Perhaps this was meant for you...'}
           </p>
 
           <blockquote className="mt-4">
             <p className="font-display text-xl italic leading-relaxed text-[#2d1722] sm:text-2xl">
-              &ldquo;{selectedEntry.text}&rdquo;
+              &ldquo;{resolved.text}&rdquo;
             </p>
           </blockquote>
 
-          {selectedEntry.authorLine && (
+          {resolved.authorLine && (
             <p className="font-hand mt-4 text-xl text-[var(--rose-accent)] sm:text-2xl">
-              — {selectedEntry.authorLine}
+              — {resolved.authorLine}
             </p>
           )}
         </div>
@@ -156,14 +189,14 @@ export const KeepsakeBottleShelf: React.FC<KeepsakeBottleShelfProps> = ({
             onClick={() => setSelectedEntry(null)}
             className="border border-[#d5aebf] bg-[#fffaf7] px-5 py-2 text-xs font-semibold text-[var(--ink-plum)] transition hover:border-[var(--rose-accent)] cursor-pointer"
           >
-            Browse shelf bottles
+            {isAz ? 'Rəfdəki şüşələrə bax' : 'Browse shelf bottles'}
           </button>
           <button
             type="button"
             onClick={onBackToWheel}
             className="bg-[var(--rose-accent)] px-5 py-2 text-xs font-semibold text-white shadow transition hover:bg-[var(--cover-burgundy)] cursor-pointer"
           >
-            Return to wheel
+            {isAz ? 'Çarxa qayıt' : 'Return to wheel'}
           </button>
         </div>
       </div>
@@ -176,24 +209,29 @@ export const KeepsakeBottleShelf: React.FC<KeepsakeBottleShelfProps> = ({
       <div className="flex flex-wrap items-baseline justify-between gap-3 border-b border-dashed border-[#cfa9b8] pb-3.5">
         <div>
           <span className="font-mono-num text-[11px] uppercase tracking-widest text-[var(--rose-accent)]">
-            Keepsake Curio Shelf
+            {isAz ? 'Qayğı ilə Qorunan Xatirə Rəfi' : 'Keepsake Curio Shelf'}
           </span>
           <h3 className="font-display text-2xl font-semibold text-[var(--ink-plum)] sm:text-3xl">
-            The Ocean Remembers
+            {isAz ? 'Okean Xatırlayır' : 'The Ocean Remembers'}
           </h3>
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
           <span className="font-hand text-xl text-[var(--ink-soft)]">
-            {collection.length} {collection.length === 1 ? 'message' : 'messages'} discovered
-            {totalAvailableCount > 0 ? ` · ${totalAvailableCount} waiting in the sea` : ''}
+            {isAz
+              ? `${collection.length} mesaj kəşf edildi${
+                  totalAvailableCount > 0 ? ` · Dənizdə ${totalAvailableCount} mesaj gözləyir` : ''
+                }`
+              : `${collection.length} ${collection.length === 1 ? 'message' : 'messages'} discovered${
+                  totalAvailableCount > 0 ? ` · ${totalAvailableCount} waiting in the sea` : ''
+                }`}
           </span>
           <button
             type="button"
             onClick={onBackToWheel}
             className="bg-[var(--rose-accent)] px-4 py-1.5 text-xs font-semibold text-white shadow-xs transition hover:bg-[var(--cover-burgundy)] cursor-pointer"
           >
-            Spin the wheel
+            {isAz ? 'Çarxı fırlat' : 'Spin the wheel'}
           </button>
         </div>
       </div>
@@ -202,18 +240,21 @@ export const KeepsakeBottleShelf: React.FC<KeepsakeBottleShelfProps> = ({
       {collection.length === 0 ? (
         <div className="my-8 border border-dashed border-[#cfa9b8] bg-[#fffaf7]/85 p-8 text-center">
           <p className="font-display text-2xl italic text-[var(--ink-plum)]">
-            Your keepsake shelf is waiting for its first bottle.
+            {isAz
+              ? 'Xatirə rəfin ilk şüşə qabını gözləyir.'
+              : 'Your keepsake shelf is waiting for its first bottle.'}
           </p>
           <p className="font-hand mt-2 text-xl text-[var(--ink-soft)]">
-            Spin the twelve-color wheel, open a bottle from the tide, and click &ldquo;Save to my
-            collection&rdquo; to keep the words you loved.
+            {isAz
+              ? 'On iki rəngli çarxı fırlat, dalğalardan gələn şüşəni aç və sevdiyin sözləri saxlamaq üçün «Kolleksiyama yadda saxla» düyməsinə kliklə.'
+              : 'Spin the twelve-color wheel, open a bottle from the tide, and click “Save to my collection” to keep the words you loved.'}
           </p>
           <button
             type="button"
             onClick={onBackToWheel}
             className="mt-5 border border-[var(--rose-accent)] bg-[#fff2f6] px-6 py-2 text-xs font-semibold text-[var(--rose-accent)] transition hover:bg-[var(--rose-accent)] hover:text-white cursor-pointer"
           >
-            Return to the ocean wheel
+            {isAz ? 'Okean çarxına qayıt' : 'Return to the ocean wheel'}
           </button>
         </div>
       ) : (
@@ -223,13 +264,14 @@ export const KeepsakeBottleShelf: React.FC<KeepsakeBottleShelfProps> = ({
             <div className="grid grid-cols-2 gap-x-4 gap-y-7 px-2 pt-2 sm:grid-cols-3 md:grid-cols-4">
               {collection.map((item) => {
                 const theme = getThemeForEntry(item.bottleId);
+                const resolved = resolveEntry(item);
                 return (
                   <button
                     key={item.id}
                     type="button"
                     onClick={() => setSelectedEntry(item)}
                     className="group relative flex flex-col items-center border-b-[10px] border-[#8c5d47] pb-3 pt-2 text-center shadow-[0_6px_0_-2px_rgba(70,35,24,0.22)] transition-transform hover:-translate-y-1.5 cursor-pointer"
-                    aria-label={`Open saved ${item.bottleName}: ${item.text.slice(0, 48)}`}
+                    aria-label={`${resolved.bottleName}: ${resolved.text.slice(0, 48)}`}
                   >
                     <MiniatureBottleSvg
                       theme={theme}
@@ -241,10 +283,10 @@ export const KeepsakeBottleShelf: React.FC<KeepsakeBottleShelfProps> = ({
                         className="font-mono-num truncate text-[9px] font-semibold uppercase tracking-wider"
                         style={{ color: theme.bottleGlassHex }}
                       >
-                        {item.bottleName}
+                        {resolved.bottleName}
                       </div>
                       <p className="mt-0.5 line-clamp-2 text-[11px] italic leading-tight text-[var(--ink-plum)]">
-                        &ldquo;{item.text}&rdquo;
+                        &ldquo;{resolved.text}&rdquo;
                       </p>
                     </div>
                   </button>
@@ -255,7 +297,11 @@ export const KeepsakeBottleShelf: React.FC<KeepsakeBottleShelfProps> = ({
 
           {/* Gentle Two-Step Collection Clear */}
           <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-dashed border-[#d4aebf] pt-4 text-xs text-[var(--ink-soft)]">
-            <span>Saved locally in your browser so your discovered bottles stay across visits.</span>
+            <span>
+              {isAz
+                ? 'Kəşf etdiyin şüşələrin sonrakı ziyarətlərdə də qalması üçün brauzerində yadda saxlanılır.'
+                : 'Saved locally in your browser so your discovered bottles stay across visits.'}
+            </span>
 
             {!confirmClear ? (
               <button
@@ -263,12 +309,12 @@ export const KeepsakeBottleShelf: React.FC<KeepsakeBottleShelfProps> = ({
                 onClick={() => setConfirmClear(true)}
                 className="border border-[#d5aebf] bg-white/80 px-3.5 py-1.5 font-medium text-[var(--ink-soft)] transition hover:border-[var(--rose-accent)] hover:text-[var(--rose-accent)] cursor-pointer"
               >
-                Clear collection
+                {isAz ? 'Kolleksiyanı təmizlə' : 'Clear collection'}
               </button>
             ) : (
               <div className="flex items-center gap-2">
                 <span className="font-hand text-base text-[var(--rose-accent)]">
-                  Return all bottles to the sea?
+                  {isAz ? 'Bütün şüşələri dənizə qaytaraq?' : 'Return all bottles to the sea?'}
                 </span>
                 <button
                   type="button"
@@ -278,14 +324,14 @@ export const KeepsakeBottleShelf: React.FC<KeepsakeBottleShelfProps> = ({
                   }}
                   className="bg-[var(--rose-accent)] px-3 py-1 font-semibold text-white cursor-pointer"
                 >
-                  Yes, clear
+                  {isAz ? 'Bəli, təmizlə' : 'Yes, clear'}
                 </button>
                 <button
                   type="button"
                   onClick={() => setConfirmClear(false)}
                   className="border border-[#d5aebf] bg-white px-3 py-1 text-[var(--ink-plum)] cursor-pointer"
                 >
-                  Keep
+                  {isAz ? 'Saxla' : 'Keep'}
                 </button>
               </div>
             )}

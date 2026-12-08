@@ -66,17 +66,17 @@ export const AZ_PROFILE = {
     'Hər səhifə həyatımın bir fəslini əks etdirir, əziz ziyarətçi — iç dünyamı və düşüncələrimi mənimlə birlikdə kəşf et.',
   polaroidCaption: 'Nailə · ADA Universiteti ♡',
   foldedWelcomeNote:
-    'Əziz ziyarətçi, kiçik jurnalımı açdığın üçün təşəkkür edirəm. Qızılı işıq üçün asma lampanın zəncirini çək, 3D rəfimdəki hər kitaba bax və getməzdən əvvəl son zərfdə kiçik bir sirr burax.',
+    'Əziz oxucu, iç dünyamı kəşf etdiyin üçün təşəkkür edirəm! Məkanını işıqlandırmaq üçün zənciri çəkməyi, interaktiv 3D kitab rəfimə nəzər salmağı və getməzdən əvvəl o şirin kiçik zərfə gizli bir mesaj buraxmağı unutma.',
 };
 
 export const AZ_AUTHOR_NOTES = {
-  toc: 'Kiçik ipucu: Hər fəsildə gizlənmiş ulduz stikerlərini, lent əlfəcinlərini və kliklənən möhürləri axtar.',
+  toc: 'Psst! Hər fəsildə gizlənmiş ulduz stikerlərini, lent əlfəcinlərini və kliklənən möhürləri kəşf etmək üçün ətrafa bax.',
   projects:
-    'Müəllifdən kiçik qeyd: İlk məntiq sxeminin işıq saçdığını və ya Hour of AI zamanı iştirakçıların sevincini görmək bütün səylərə dəydi.',
+    'Məntiq sxemlərinin praktikada necə işlədiyini müşahidə etmək nəzəri biliklərimi real həyat təcrübəsinə çevirdi.',
   bookshelf:
-    'Müəllifdən kiçik qeyd: Kitab oxumaq mənim üçün sakitləşmək, dərindən hiss etmək və bir güşədən onlarla dünyanı gəzmək deməkdir.',
+    'Kitab oxumaq mənim üçün istər akademik, istər gündəlik həyat, istərsə də digər çətinliklərlə bağlı hər şeydən sıxıldığım anlarda üz tutduğum çıxış yollarından biridir.',
   music:
-    'Müəllifdən kiçik qeyd: Mahnılar xatirələri qurudulmuş çiçəklər kimi saxlayır — tanış bir melodiya bütün bir fəsli geri gətirir.',
+    'Mahnıların qəlbimdə çox özəl yeri var. Mənim üçün onlar bir növ sehrli vasitə kimidir, çünki onları dinlədikcə vaxtilə itmiş müəyyən xatirələr yenidən canlanır və ya çox vaxt xəyal qurmağıma kömək edir.',
 };
 
 export const AZ_ABOUT = {

@@ -105,7 +105,7 @@ export const PROFILE = {
   portraitFallback: './src/assets/images/profile_naila_portrait_1796473275476.jpg',
   polaroidCaption: 'Naila · ADA University ♡',
   foldedWelcomeNote:
-    'Dear visitor, thank you for opening my little journal. Pull the hanging lamp chain for golden light, inspect every book on my 3D shelf, and leave a tiny secret in the final envelope before you go.',
+    "Dear reader, thank you for exploring my inner world! Don't forget to pull the chain to light up your space, take a look at my interactive 3D shelf, and drop a secret message in the cute little envelope before you leave.",
   githubUrl: 'https://github.com/nailaguliyeva',
   githubRepoUrl: 'https://github.com/nailaguliyeva/nailaguliyeva.github.io',
 };
@@ -940,11 +940,11 @@ export const SECRET_MESSAGE_CONFIG = {
 };
 
 export const AUTHOR_HIDDEN_NOTES = {
-  toc: 'Psst! Look for tucked-away star stickers, ribbon tabs, and clickable stamps throughout every chapter.',
+  toc: 'Psst! Look around to discover hidden star stickers, ribbon tabs, and clickable stamps in every chapter.',
   projects:
-    'A little note from the author: Seeing a real logic circuit light up or a student smile during Hour of AI made every first try worth it.',
+    'Observing how logic circuits work in practice turned my theoretical knowledge into real-life practice.',
   bookshelf:
-    'A little note from the author: Reading is how I slow down, feel deeply, and explore a dozen worlds from one quiet corner.',
+    'Reading is one of my coping mechanisms that I reach for whenever I feel overwhelmed with everything going on in my life, be it academic, daily life, or just any of my struggles.',
   music:
-    'A little note from the author: Songs hold memories like pressed flowers—one familiar melody brings back an entire season.',
+    'Songs have a very special place in my heart. For me, they were kinda like a magic tool, cuz whenever I listen to them, certain memories that were once lost appear, or most of the time they help me daydream.',
 };
