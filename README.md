@@ -1,60 +1,118 @@
-# Naila's Little World — An Interactive Digital Journal
+# Naila's Little World — Interactive Digital Journal
 
-An immersive, maximalist pink digital scrapbook journal created by **Naila Guliyeva** for **Principles of Information Systems** at **ADA University**.
+An interactive digital scrapbook and personal website created by **Naila Guliyeva** for **SITE 1101: Principles of Information Systems** at **ADA University**.
 
-## What Is Included
-
-1. **Cinematic Introduction (4 Scenes):**
-   - **Scene 1:** First-person photorealistic nighttime beach under a detailed Milky Way, full moon, moonlight reflecting over ocean waves, twinkling star/constellation overlay, and floating thought *"Wow, that's cool!"*.
-   - **Scene 2:** Smooth golden sunrise crossfade into a sunlit bedroom with sheer curtains and the thought *"Oh, it must have been a dream... Wait, can it be real?"*.
-   - **Scene 3:** Smooth camera zoom into the glowing word **REAL** fading to black.
-   - **Scene 4:** Letter-by-letter typewriter welcome message opening into the physical diary (plus **Sound Mute/Unmute** & **Skip Intro**).
-2. **Physical Pink Scrapbook Journal:** Leather hardcover with stitched rose-gold seam and brass corners, clickable satin **ribbon bookmark**, realistic 3D page-turning animations, desktop **sparkle cursor trail**, torn paper edges, patterned washi tape, peelable author note stickers, Polaroid lightbox, and keyboard (`←` / `→`) navigation.
-3. **Chapter 01 — Home:** Taped Polaroid portrait (clickable lightbox), handwritten SVG signature, interactive **hanging vintage Edison bulb** with brass pull chain lighting up the spread, torn-vellum welcome quote, and interactive folded welcome envelope.
-4. **Chapter 02 — About Me:** Four distinct scrapbook spreads (*Who am I?* with `656.6/700` ink stamp & AI buddies sketch, *My personality* dual mood collage, *What I value* taped index slips, *My dreams* globe & airmail postcard flat-lay) plus an interactive 4-milestone **Personal Timeline**.
-5. **Chapter 03 — My University Projects:** Interactive manila case-file folders for **Logic Gates**, **Hour of AI**, and **Robotics** with embedded YouTube videos, direct YouTube links, editable personal contribution slips, and **My Learning Journey**.
-6. **Chapter 04 — Hobbies and Interests:**
-   - **Beyond the Classroom:** Rose-gold laptop English YouTube video shelf
-   - **Analytical Mind:** Interactive puzzle pieces (*"I'd rather figure it out than memorize it."*)
-   - **Genuine Three.js 3D Bookshelf:** Two-shelf walnut/rosewood bookcase with molded crown, brass trim, and multi-part 3D curved-spine books (7 real titles by Beyza Alkoç, Maral Atmaca, Franz Kafka, Dilara Keskin, Paulo Coelho) with hover pull-forward, click-to-rotate cover inspection, and clearly marked cover photo slots
-   - **Vintage Pink Vinyl Turntable:** 7-track playlist (`DA TI`, `Faouzia`, `David Guetta`, `Balmorhea`, `Adamlar`) with manual play/pause, prev/next, progress bar, and animated visualizer
-7. **Chapter 05 — Play a Game (The Mysterious Ocean):** 12-color glossy dimensional wheel (`Pink`, `Baby blue`, `Purple`, `Yellow`, `Emerald`, `Orange`, `Red`, `Turquoise`, `Lavender`, `Peach`, `Mint`, `Gold`) with reactive clapper pointer, particle burst, animated coastal ocean shore, tinted glass bottle, and *"Another message?"* replay.
-8. **Chapter 06 — Send Me a Secret Message:** Wax-sealed pink envelope opening a lined letter wired to Formspree for real delivery on GitHub Pages.
+- **Live Website:** [https://nailaguliyeva.github.io/Naila-Guliyeva/](https://nailaguliyeva.github.io/Naila-Guliyeva/)
+- **Source Repository:** [https://github.com/Nailaguliyeva/Naila-Guliyeva](https://github.com/Nailaguliyeva/Naila-Guliyeva)
+- **GitHub Profile:** [https://github.com/Nailaguliyeva](https://github.com/Nailaguliyeva)
 
 ---
 
-## Editing Your Content (`src/data/journalData.ts`)
+## Project Overview
 
-Everything you need to customize lives in **`src/data/journalData.ts`**:
+*Naila's Little World* is designed as a tactile pink digital journal rather than a traditional scrollable portfolio. Built around the motto *"Every page resembles my life chapters, dear user, discover my inner world and thoughts alongside"*, the site combines personal writing, university coursework, reading notes, music, and interactive storytelling inside a book-like interface.
 
-- **Your Photos:** Place images in `public/assets/` and update `PROFILE.portraitPrimary` (e.g. `'./assets/my-photo.jpg'`).
-- **Real Book Covers:** Place cover photographs in `public/assets/books/` (for example `public/assets/books/no-26.jpg`) and paste the path into `coverImage` on each book inside `BOOK_COLLECTION`.
-- **Music Audio / Embeds:** Paste your authorized `.mp3` path into `audioSrc` or an official Spotify/YouTube embed URL into `embedUrl` inside `MUSIC_PLAYLIST`.
-- **University Project Contributions:** Edit `myContributionPlaceholder` inside `UNIVERSITY_PROJECTS`.
-- **Ocean Bottle Quotations:** Add, edit, or remove your literary quotations and author attributions inside **`src/data/bottleQuotes.js`**.
-- **Secret Message Delivery (Formspree):**
-  1. Create a free form at [https://formspree.io/](https://formspree.io/).
-  2. Copy your endpoint URL (`https://formspree.io/f/xxxxxxxx`).
-  3. Paste it into `SECRET_MESSAGE_CONFIG.formspreeEndpoint` inside `src/data/journalData.ts`.
+As a first-year IT student at ADA University, I brought the visual concept, personal stories, book reflections, project contributions, and scrapbook elements, and collaborated with AI tools to implement the frontend architecture and 3D interactions.
 
 ---
 
-## Previewing & Publishing to GitHub Pages
+## Key Features
 
-Website repository: [https://github.com/nailaguliyeva/nailaguliyeva.github.io](https://github.com/nailaguliyeva/nailaguliyeva.github.io)
+### 1. Cinematic Introduction (`CinematicIntro.tsx`)
+- **Four-Scene Opening Sequence:** Automatically progresses through *Stars*, *Morning*, *Real*, and *Welcome* (with manual hairline scene navigation and a **Skip Intro** button).
+- **Atmospheric Canvas & Motion:** Combines GSAP layer transitions, mouse-driven parallax, twilight stars/constellations, morning sunbeam motes, rose-gold embers, and a letter-by-letter typewriter greeting.
+- **Controls:** Includes a top bar for toggling procedural ocean ambience/sound effects, switching languages (`EN · AZ`), or skipping directly into the journal.
 
-1. Install dependencies & preview locally:
-   ```bash
-   npm install
-   npm run dev
-   ```
-2. Build static production output (`dist/` uses relative `./` paths and `.nojekyll`):
-   ```bash
-   npm run build
-   ```
-3. Commit and push changes to GitHub:
-   ```bash
-   git add .
-   git commit -m "Complete scrapbook journal redesign with 3D bookshelf and 12-color wheel"
-   git push -u origin main
-   ```
+### 2. Journal Shell, Navigation & Bilingual Support (`JournalShell.tsx`)
+- **Book-Style Interface:** Hardcover diary framing with brass corner accents, center spine crease, chapter-specific color atmosphere, page-turning animations, desktop sparkle cursor trail, and keyboard navigation (`←` / `→`).
+- **Chapter Discovery Tracker:** Tracks explored chapters (`6` numbered chapters) in `localStorage`.
+- **Ribbon Bookmark & Quick Menu (`FloatingRibbonNav.tsx`):** Clickable top satin bookmark and floating bottom-right ribbon drawer for jumping to any chapter, toggling sound, replaying the intro, or switching languages.
+- **Story Window (`StoryWindow.tsx`):** Decorative arched wooden window above the diary whose sky and weather change to match the current chapter (*Sunny Morning*, *Gentle Afternoon*, *Bright Daydream*, *Rainy Afternoon*, *Starry Night*, and *Golden Sunrise*).
+- **English / Azerbaijani Localization (`LanguageContext.tsx`, `azData.ts`):** Full bilingual support (`EN · AZ`) across the intro, navigation, chapters, timeline, 3D bookshelf, ocean quotes, and closing cover.
+- **Chapter Transitions & Closing Cover (`CinematicTransitionStage.tsx`, `JournalClosingCover.tsx`):** Custom canvas and CSS transitions between chapters (respecting `prefers-reduced-motion`), plus a closed diary cover view at the end of Chapter 06.
+
+### 3. Journal Chapters
+
+- **Chapter 00 — Table of Contents (`TableOfContentsPage.tsx`):** Frontispiece dedication, pressed rose photography, ADA University · Baku stamp, and chapter index with visited indicators.
+- **Chapter 01 — Home (`HomePage.tsx`):** Switchable two-photo Polaroid portrait with click-to-zoom lightbox (`ScrapbookLightbox.tsx`), handwritten SVG signature, interactive hanging Edison bulb with pull chain, welcome quotation, and expandable folded welcome envelope.
+- **Chapter 02 — About Me (`AboutPage.tsx`):** Four scrapbook spreads (*Who am I?* with `656.6 / 700` State Exam stamp, *My personality*, *What I value*, and *My dreams* with airmail postcard lightbox) alongside an interactive 10-step **Past, Present & Future** timeline.
+- **Chapter 03 — My University Projects (`ProjectsPage.tsx`):** Case-file tabs for three collaborative ADA University team projects (**Logic Gates**, **Hour of AI**, and **Robotics**) featuring embedded `youtube-nocookie.com` videos, external YouTube links, zoomable project photos, personal team contributions, and a *My Learning Journey* note-pinning strip.
+- **Chapter 04 — Hobbies and Interests (`HobbiesPage.tsx`):**
+  - **A. Beyond the Classroom (`YouTubeCornerSection.tsx`):** Five curated English YouTube video clippings with inline embedded playback.
+  - **B. Analytical Mind:** Interactive five-piece puzzle (*Logic*, *Problem-solving*, *Critical thinking*, *Curiosity*, *Creativity*).
+  - **C. The 3D Bookshelf (`Bookshelf3D.tsx`):** Interactive Three.js two-shelf wooden bookcase holding 7 books (*Enkaz Altındakiler*, *No. 26*, *Daire 7*, *Ötenazi Okulu*, *Dönüşüm*, *Ölüler Konuşamaz*, *Veronika Ölmek İstiyor*) with real cover textures, hover/click inspection, star ratings, synopses, and personal reflections (`BookReflectionsSlip.tsx`).
+  - **D. Music Playlist & Trackable Lyrics:** Seven-track vintage pink turntable deck (`DA TI`, `Faouzia`, `David Guetta`, `Balmorhea`, `Adamlar`) connected to YouTube IFrame controls, progress tracking, and synced/plain lyrics fetched from `lrclib.net` with click-to-seek support (`lyricsSync.ts`).
+- **Chapter 05 — Play a Game: *The Ocean Remembers* (`OceanGamePage.tsx`, `OceanScene3D.tsx`, `KeepsakeBottleShelf.tsx`):** Twelve-color enameled wheel animated with GSAP that summons a tinted glass bottle onto a Three.js moonlit shore. Uncorking a bottle reveals one of 31 literary/inspirational quotations, 5 personal thoughts (`src/data/bottleQuotes.js`), or an invitation note. Collected messages can be saved locally in the browser (`localStorage`) and revisited on the **Keepsake Curio Shelf**.
+- **Chapter 06 — Send Me a Secret Message (`SecretMessagePage.tsx`):** Wax-sealed pink envelope that opens a lined message form connected to Formspree for static form delivery on GitHub Pages.
+
+---
+
+## Technologies Used
+
+- **Core Framework & Language:** React 19 (`19.0.1`), TypeScript, Vite (`8.3.0`)
+- **Styling & Typography:** Tailwind CSS v4 (`@tailwindcss/vite`), Google Fonts (*Cormorant Garamond*, *Plus Jakarta Sans*, *Caveat*, *JetBrains Mono*)
+- **3D Rendering & Animation:** Three.js (`three`, `@types/three`), GSAP (`gsap`), HTML5 `<canvas>`, CSS keyframe animations
+- **Audio & UI Icons:** Browser Web Audio API (`src/audio/journalAudio.ts` procedural sound synthesis), Lucide React (`lucide-react`)
+- **External Static Services / Embeds:**
+  - YouTube IFrame API / `youtube-nocookie.com` embeds (university project videos, YouTube Corner, music deck)
+  - [LRCLIB](https://lrclib.net/) API (`src/utils/lyricsSync.ts`) for synced and plain song lyrics
+  - [Formspree](https://formspree.io/) (`SECRET_MESSAGE_CONFIG.formspreeEndpoint`) for static contact form submission
+- **Local Server & CI/CD:** Express (`server.ts` with `tsx` for local development), GitHub Actions, GitHub Pages
+
+---
+
+## Project Structure
+
+```text
+.
+├── .github/
+│   └── workflows/
+│       └── deploy.yml              # GitHub Actions build & GitHub Pages deployment
+├── public/
+│   └── assets/                     # Static images served from ./assets/
+│       ├── aistudio/               # Stickers, portraits, and book cover photos
+│       ├── trimmed/                # Cropped portrait and project photos
+│       └── youtube/                # Cached YouTube Corner thumbnails
+├── src/
+│   ├── assets/
+│   │   └── images/                 # Scene artwork copied into dist/src/assets/ on build
+│   ├── audio/
+│   │   └── journalAudio.ts         # Procedural Web Audio API sound effects & ocean ambience
+│   ├── components/
+│   │   └── journal/
+│   │       ├── pages/              # Chapter views (TOC, Home, About, Projects, Hobbies, Ocean, Secret)
+│   │       ├── transitions/        # Chapter-to-chapter cinematic transition engine
+│   │       ├── AuthorNoteSticker.tsx
+│   │       ├── BookReflectionsSlip.tsx
+│   │       ├── Bookshelf3D.tsx
+│   │       ├── CinematicIntro.tsx
+│   │       ├── FloatingRibbonNav.tsx
+│   │       ├── JournalClosingCover.tsx
+│   │       ├── JournalLoadingCurtain.tsx
+│   │       ├── JournalShell.tsx
+│   │       ├── KeepsakeBottleShelf.tsx
+│   │       ├── OceanScene3D.tsx
+│   │       ├── RevealOnScroll.tsx
+│   │       ├── RoamingSignatureButterfly.tsx
+│   │       ├── ScrapbookLightbox.tsx
+│   │       ├── SignatureButterfly.tsx
+│   │       ├── SparkleCursorTrail.tsx
+│   │       ├── StoryWindow.tsx
+│   │       └── YouTubeCornerSection.tsx
+│   ├── data/
+│   │   ├── bottleQuotes.js         # Ocean bottle quotation pool and personal thoughts
+│   │   └── journalData.ts          # Chapters, profile, timeline, projects, books, playlist, Formspree URL
+│   ├── i18n/
+│   │   ├── LanguageContext.tsx     # EN / AZ language state provider
+│   │   └── azData.ts               # Azerbaijani translations
+│   ├── utils/
+│   │   └── lyricsSync.ts           # LRC parser & LRCLIB lyrics lookup utility
+│   ├── App.tsx                     # Root component coordinating loading curtain, intro, and journal
+│   ├── index.css                   # Tailwind CSS v4 entry, theme variables, and paper/motion styles
+│   └── main.tsx                    # React DOM entry point
+├── .nojekyll                       # Disables Jekyll processing on GitHub Pages
+├── index.html                      # HTML entry point & Google Fonts links
+├── package.json                    # Scripts and dependencies
+├── server.ts                       # Express + Vite middleware server (default port 3000)
+├── tsconfig.json                   # TypeScript configuration
+└── vite.config.ts                  # Vite config (base: './' and static src/assets copy hook)
