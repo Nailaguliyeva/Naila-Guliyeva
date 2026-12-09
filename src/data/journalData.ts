@@ -438,6 +438,10 @@ export interface BookItem {
   synopsisLabel: 'About the book' | 'About the series';
   synopsis: string;
   reflections: string[];
+  quoteLanguage: string;
+  quoteLanguageAz: string;
+  quoteEditionNote: string;
+  quoteEditionNoteAz: string;
   spineColor: string;
   accentColor: string;
   heightScale: number;
@@ -458,11 +462,15 @@ export const BOOK_COLLECTION: BookItem[] = [
     synopsis:
       'Five young strangers — Kumru, Uraz, Nisan, Eren, and Bulut — enter an unusual television competition. They wake up in a destroyed house and must navigate an underground environment, following clues to find their way through the challenge. What begins as a competition gradually becomes a much more complicated journey involving unexpected revelations, human relationships, and hidden struggles.',
     reflections: [
-      'Sometimes, the hardest part of survival is finding a reason to keep going.',
-      'Even beneath the ruins, hope can find a way to breathe.',
-      'You never truly know someone until circumstances reveal who they are.',
-      'Some bonds are formed in the places where everything else falls apart.',
+      'Zor olan kaybolmak değildir, zor olan eve dönmektir.',
+      'Ben Kumru Sonat; buraya benim, senin, bizim, enkaz altındakilerin hikâyesini anlatmaya geldim. Sen de enkaz altındasın, farkında değil misin?',
+      'Kırık aynanın ayrılmış parçalarında birlikteydik. Birlikte ve paramparçaydık.',
+      "Sevgili Enkaz Altındakiler, teşekkür eder ve iyi geceler dileriz. Duvar yazılarımızı unutmayın, 'Her zaman, her yerde, basit düşün evrende.'",
     ],
+    quoteLanguage: 'Turkish (Original)',
+    quoteLanguageAz: 'Türk dili (Orijinal)',
+    quoteEditionNote: 'İndigo Kitap edition & author excerpt (beyzaalkoc.com)',
+    quoteEditionNoteAz: 'İndigo Kitap nəşri və müəllif mətni (beyzaalkoc.com)',
     spineColor: '#7d2432',
     accentColor: '#fff5f7',
     heightScale: 1.05,
@@ -483,11 +491,13 @@ export const BOOK_COLLECTION: BookItem[] = [
     synopsis:
       "The story follows Mine and Efe, two people whose lives become intertwined after an unexpected encounter at No. 26. Mine carries difficult memories from her past, while Efe's sudden fame brings its own complications. Their story continues in Daire 7, exploring how love, painful memories, family experiences, and new beginnings shape their lives.",
     reflections: [
-      'Some encounters change the direction of an entire life.',
-      'Behind every smile, there may be a story nobody knows.',
-      'Sometimes, the people who enter unexpectedly become the ones we remember.',
-      'Love is not always about finding someone; sometimes it is about finding yourself.',
+      'Sen bırak tutunmayı, dünya bizi sarmalar.',
+      '"Daire 7." diye mırıldandım kendi kendime, "Yeni evime hoş geldim... Kısa bir süreliğine."',
     ],
+    quoteLanguage: 'Turkish (Original)',
+    quoteLanguageAz: 'Türk dili (Orijinal)',
+    quoteEditionNote: 'İndigo Kitap cover & Chapter 19 excerpt (beyzaalkoc.com)',
+    quoteEditionNoteAz: 'İndigo Kitap üz qabığı və 19-cu bölmə mətni (beyzaalkoc.com)',
     spineColor: '#252158',
     accentColor: '#ffeef3',
     heightScale: 0.96,
@@ -508,11 +518,13 @@ export const BOOK_COLLECTION: BookItem[] = [
     synopsis:
       "The story follows Mine and Efe, two people whose lives become intertwined after an unexpected encounter at No. 26. Mine carries difficult memories from her past, while Efe's sudden fame brings its own complications. Their story continues in Daire 7, exploring how love, painful memories, family experiences, and new beginnings shape their lives.",
     reflections: [
-      "The past doesn't disappear simply because we stop talking about it.",
-      'Some doors are difficult to open, but even harder to leave behind.',
-      'Growing together also means learning to face what hurts.',
-      'Every new beginning carries traces of everything that came before.',
+      'Burası dört duvardan fazlasıydı: burası evdi.',
+      'Sanki geçmişimi bir sırt çantası gibi hep yanımda taşıyordum. Yürürken, otururken, gülerken, koşarken, konuşurken, yerken, içerken, sarılırken, eğlenirken o hep oradaydı; sırtımda.',
     ],
+    quoteLanguage: 'Turkish (Original)',
+    quoteLanguageAz: 'Türk dili (Orijinal)',
+    quoteEditionNote: 'İndigo Kitap cover & verified excerpt',
+    quoteEditionNoteAz: 'İndigo Kitap üz qabığı və təsdiqlənmiş parça',
     spineColor: '#4c2661',
     accentColor: '#fceef7',
     heightScale: 1.0,
@@ -531,11 +543,13 @@ export const BOOK_COLLECTION: BookItem[] = [
     synopsis:
       'Yeşil finds herself in a mysterious and dangerous institution known as Ötenazi Okulu, where secrets, power struggles, and hidden motives shape everyday life. Surrounded by uncertainty and people she cannot easily trust, she must navigate a world full of difficult choices and unexpected revelations. The story combines fantasy, mystery, suspense, and themes of courage and survival.',
     reflections: [
-      'The truth is often hiding behind the things we are told to believe.',
-      'Trust becomes complicated when everyone has something to hide.',
-      'Sometimes, courage means questioning the world around you.',
-      'Not every monster looks like one, and not every hero behaves like one.',
+      'Bir kalp ne kadar değerli olabilirdi ki? Benim kalbim ölüm kokuyordu.',
+      'Kadın kandan korkuyordu, adam ise kan kokuyordu. Şimdi sen söyle; böyle bir durumda kadın özleyebilir mi ölüm kokan bir adamı?',
     ],
+    quoteLanguage: 'Turkish (Original)',
+    quoteLanguageAz: 'Türk dili (Orijinal)',
+    quoteEditionNote: 'Ephesus Yayınları edition & author text',
+    quoteEditionNoteAz: 'Ephesus Yayınları nəşri və müəllif mətni',
     spineColor: '#561b26',
     accentColor: '#f8e8ff',
     heightScale: 1.08,
@@ -555,11 +569,14 @@ export const BOOK_COLLECTION: BookItem[] = [
     synopsis:
       'Gregor Samsa wakes up one morning to discover that he has transformed into a gigantic insect-like creature. Unable to continue his ordinary life, he becomes increasingly isolated from the people around him, especially his family. Through this unusual transformation, Kafka explores alienation, identity, family relationships, loneliness, and what it means to be accepted by society.',
     reflections: [
-      'A person can become a stranger in the very place they once called home.',
-      'Perhaps the most painful transformation is the way others begin to see you.',
-      'Being understood and being accepted are not always the same thing.',
-      'Sometimes, isolation begins long before someone is physically alone.',
+      'Gregor Samsa bir sabah huzursuz düşlerinden uyandığında kendini yatağında kocaman bir böceğe dönüşmüş buldu.',
+      '"Bana ne oldu?" diye geçirdi içinden. Düş değildi gördüğü.',
+      '“Şu sabahları erken kalkmak yok mu,” diye geçirdi içinden, “insanı tamamen aptallaştırıyor. Oysa insan uykusunu alabilmeli...”',
     ],
+    quoteLanguage: 'Turkish translation (Original in German: Die Verwandlung)',
+    quoteLanguageAz: 'Türk tərcüməsi (Orijinal: Almanca — Die Verwandlung)',
+    quoteEditionNote: 'Türkiye İş Bankası Kültür Yayınları, tr. Gülperi Sert (9. basım)',
+    quoteEditionNoteAz: 'Türkiye İş Bankası Kültür Yayınları, tərc. Gülperi Sert (9-cu nəşr)',
     spineColor: '#8d4c30',
     accentColor: '#fffbeb',
     heightScale: 0.89,
@@ -578,11 +595,13 @@ export const BOOK_COLLECTION: BookItem[] = [
     synopsis:
       'When Gökçe Korkmaz disappears and is later found dead, the mystery surrounding her case remains unresolved. Years later, another crime brings the past back into focus, bringing old friends together to investigate what really happened. As they search for answers, hidden secrets, complicated relationships, and unresolved memories begin to emerge. A suspenseful story combining mystery, friendship, and investigation.',
     reflections: [
-      'The past may be silent, but its secrets never stop echoing.',
-      'Every unanswered question leaves a shadow behind.',
-      'Sometimes, the truth is hidden in the smallest details.',
-      'People remember different versions of the same story.',
+      'Sen, yaşayamayan tüm insanlar için yaşayabildiğin kadar yaşa. Sınırlardan ve onları aşmaktan korkma.',
+      'Karanlıkta kalınca gözlerini sımsıkı yumardı çünkü kendi yarattığı karanlık, maruz kaldığı karanlıktan daha vicdanlı gelirdi.',
     ],
+    quoteLanguage: 'Turkish (Original)',
+    quoteLanguageAz: 'Türk dili (Orijinal)',
+    quoteEditionNote: 'Ephesus Yayınları edition text',
+    quoteEditionNoteAz: 'Ephesus Yayınları nəşr mətni',
     spineColor: '#8f6942',
     accentColor: '#fff7ed',
     heightScale: 1.02,
@@ -601,11 +620,15 @@ export const BOOK_COLLECTION: BookItem[] = [
     synopsis:
       "Set in Slovenia, the novel follows Veronika as she encounters people with very different experiences and perspectives during a life-changing period. Through these encounters, Paulo Coelho explores the meaning of life, individuality, freedom, social expectations, mental health, and the importance of appreciating one's own existence. It is a philosophical story that encourages readers to question what society considers normal and what makes life meaningful.",
     reflections: [
-      'Normality is not necessarily the same as happiness.',
-      'Freedom begins when we question the expectations placed upon us.',
-      'A different perspective can change the meaning of an entire life.',
-      'Perhaps living fully means allowing yourself to be different.',
+      "If one day I could get out of here, I would allow myself to be crazy. Everyone is indeed crazy, but the craziest are the ones who don't know they're crazy; they just keep repeating what others tell them to.",
+      "And madness? Madness is the inability to communicate. It's as if you were in a foreign country, able to see and understand everything that's going on around you, but incapable of explaining what you need to know or of being helped, because you don't understand the language they speak there.",
+      'The two hardest tests on the spiritual road are the patience to wait for the right moment and the courage not to be disappointed with what we encounter.',
+      'That’s how it should be with you; stay insane, but behave like normal people. Run the risk of being different, but learn to do so without attracting attention.',
     ],
+    quoteLanguage: 'English translation (Original in Portuguese: Veronika Decide Morrer)',
+    quoteLanguageAz: 'İngilis tərcüməsi (Orijinal: Portuqal dili — Veronika Decide Morrer)',
+    quoteEditionNote: 'English edition (Veronika Decides to Die, tr. Margaret Jull Costa)',
+    quoteEditionNoteAz: 'İngilis nəşri (Veronika Decides to Die, tərc. Margaret Jull Costa)',
     spineColor: '#1b6482',
     accentColor: '#eefaff',
     heightScale: 0.98,
@@ -624,11 +647,15 @@ export const BOOK_COLLECTION: BookItem[] = [
     synopsis:
       'A mysterious extraterrestrial arrives on Earth and takes the identity of Andrew Martin, a Cambridge mathematician. Initially confused and unimpressed by humanity, the visitor struggles to understand human behaviour, relationships, emotions, and everyday customs. But as he experiences ordinary human life, his perspective gradually changes.\n\nThrough humour, science fiction, and thoughtful observations, the novel explores love, family, belonging, human nature, and the unexpected beauty of being imperfectly human.',
     reflections: [
-      'Sometimes an outsider notices what familiarity makes us overlook.',
-      'The smallest ordinary moments can reveal what makes life extraordinary.',
-      'Understanding people begins when we look beyond first impressions.',
-      'Being human is messy, imperfect, and unexpectedly beautiful.',
+      'Your life will have 25,000 days in it. Make sure you remember some of them.',
+      'The things you don’t need to live – books, art, cinema, literature, wine and so on – are the things you need to live.',
+      'Meaning is only the third most important thing. It comes after loving and being.',
+      'If you think something is ugly, look harder. Ugliness is just a failure of seeing.',
     ],
+    quoteLanguage: 'English (Original)',
+    quoteLanguageAz: 'İngilis dili (Orijinal)',
+    quoteEditionNote: 'Canongate edition & author text (matthaig.com)',
+    quoteEditionNoteAz: 'Canongate nəşri və müəllif mətni (matthaig.com)',
     spineColor: '#133a5c',
     accentColor: '#f6df68',
     heightScale: 1.01,

@@ -7,6 +7,9 @@ import { AZ_PROFILE } from '../../../i18n/azData';
 import { ScrapbookLightbox } from '../ScrapbookLightbox';
 import { RevealOnScroll, useDecorativeParallax } from '../RevealOnScroll';
 import { SignatureButterfly } from '../SignatureButterfly';
+import { ShadowStoryReveal } from '../universe/ShadowStoryReveal';
+import { ObservatoryStarToken } from '../universe/ObservatoryStarToken';
+import { WordBecomesWorld } from '../universe/WordBecomesWorld';
 
 export const HomePage: React.FC = () => {
   const { isAz } = useLanguage();
@@ -206,6 +209,19 @@ export const HomePage: React.FC = () => {
               {fullName}
             </div>
 
+            <div className="mt-2.5 flex flex-wrap items-center justify-center gap-2">
+              <ShadowStoryReveal
+                silhouette="butterfly"
+                secretEn="Even a tiny paper butterfly casts the shadow of an entire universe when the desk lamp warms it ♡"
+                secretAz="Masa lampası işıqlandırdıqda hətta kiçik kağız kəpənəyin belə bütöv bir kainat kölgəsi görünür ♡"
+              />
+              <ObservatoryStarToken
+                starId="star-home"
+                hintEn="Second Observatory Star tucked beside Naila's signature"
+                hintAz="Nailənin imzası yanında gizlənmiş ikinci ulduz"
+              />
+            </div>
+
             <div className="mt-4 flex flex-wrap items-center justify-center gap-5">
               <img
                 src="./assets/aistudio/Pin_de_Tori_Machado_em_Instagram___Cita__es_positivas__Adesivos_sticker_1663_690e32a4.jpg"
@@ -308,16 +324,32 @@ export const HomePage: React.FC = () => {
             </div>
           </div>
 
-          {/* Torn Vellum Introductory Quote Scrap */}
+          {/* Torn Vellum Introductory Quote Scrap with Paper Physics & Word-Becomes-World */}
           <div className="relative">
             <div
               aria-hidden="true"
               className="washi-tape washi-gold pointer-events-none absolute -top-2.5 left-8 h-4 w-20 -rotate-2"
             />
-            <blockquote className="torn-paper-edge paper-vellum border border-[#e3c79e] p-6 shadow-md">
+            <blockquote className="torn-paper-edge paper-vellum paper-physics-curl border border-[#e3c79e] p-6 shadow-md">
               <p className="font-hand text-2xl leading-relaxed text-[var(--ink-plum)] sm:text-3xl">
                 &ldquo;{welcomeQuote}&rdquo;
               </p>
+              <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-[var(--ink-soft)]">
+                <span>✦</span>
+                <WordBecomesWorld
+                  word={isAz ? 'Xəyal gücü' : 'Imagination'}
+                  formation="butterfly"
+                  whisperEn="Stars & rose stardust swirl gently into a butterfly horizon"
+                  whisperAz="Ulduzlar və çəhrayı parıltılar kəpənək üfüqünə çevrilir"
+                />
+                <span>·</span>
+                <WordBecomesWorld
+                  word={isAz ? 'Ümid' : 'Hope'}
+                  formation="constellation"
+                  whisperEn="Every quiet page is connected by invisible starlight"
+                  whisperAz="Hər sakit səhifə görünməz ulduz işığı ilə birləşir"
+                />
+              </div>
             </blockquote>
           </div>
 

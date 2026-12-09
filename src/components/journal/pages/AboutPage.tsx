@@ -6,6 +6,12 @@ import { AZ_ABOUT, AZ_TIMELINE } from '../../../i18n/azData';
 import { ScrapbookLightbox } from '../ScrapbookLightbox';
 import { RevealOnScroll, useDecorativeParallax } from '../RevealOnScroll';
 import { SignatureButterfly } from '../SignatureButterfly';
+import { MemoryConstellation } from '../universe/MemoryConstellation';
+import { StaircaseOfBecoming } from '../universe/StaircaseOfBecoming';
+import { GalleryOfAlmosts } from '../universe/GalleryOfAlmosts';
+import { FutureSelfLetter } from '../universe/FutureSelfLetter';
+import { ObservatoryStarToken } from '../universe/ObservatoryStarToken';
+import { WordBecomesWorld } from '../universe/WordBecomesWorld';
 
 export const AboutPage: React.FC = () => {
   const { isAz } = useLanguage();
@@ -465,6 +471,41 @@ export const AboutPage: React.FC = () => {
           )}
         </section>
       </RevealOnScroll>
+
+      {/* Experience 06: Interactive Memory Constellation */}
+      <RevealOnScroll>
+        <MemoryConstellation />
+      </RevealOnScroll>
+
+      {/* Experience 14: The Staircase of Becoming */}
+      <RevealOnScroll>
+        <StaircaseOfBecoming />
+      </RevealOnScroll>
+
+      {/* Experience 15: The Gallery of Almosts */}
+      <RevealOnScroll>
+        <GalleryOfAlmosts />
+      </RevealOnScroll>
+
+      {/* Experience 13: Wax-Sealed Letter From My Future Self */}
+      <RevealOnScroll>
+        <FutureSelfLetter />
+      </RevealOnScroll>
+
+      {/* Words Become Worlds & Third Discoverable Observatory Star */}
+      <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
+        <WordBecomesWorld
+          word={isAz ? 'Maraq və İnam' : 'Curiosity'}
+          formation="book"
+          whisperEn="Curiosity opens pages that carry you from ADA University toward tomorrow"
+          whisperAz="Maraq sizi ADA Universitetindən sabahlara aparan səhifələri açır"
+        />
+        <ObservatoryStarToken
+          starId="star-about"
+          hintEn="Third Observatory Star hidden near Naila's future horizons"
+          hintAz="Gələcək üfüqlərin yanında gizlənmiş üçüncü ulduz"
+        />
+      </div>
 
       {/* Handwritten Footer Quote */}
       <p className="font-hand pt-2 text-center text-3xl text-[var(--rose-accent)]">

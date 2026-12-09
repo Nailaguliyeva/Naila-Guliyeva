@@ -6,6 +6,8 @@ import { useLanguage } from '../../../i18n/LanguageContext';
 import { AZ_PROFILE, AZ_TRANSITION_DETAIL_WORD } from '../../../i18n/azData';
 import { SignatureButterfly } from '../SignatureButterfly';
 import { TransitionCanvasFX } from './TransitionCanvasFX';
+import { InfiniteJournalCorridor3D } from '../universe/InfiniteJournalCorridor3D';
+import { LiquidGlassSurface } from '../universe/LiquidGlassSurface';
 import type { ActiveTransitionPlan } from './transitionTypes';
 
 interface CinematicTransitionStageProps {
@@ -441,11 +443,23 @@ export const CinematicTransitionStage: React.FC<CinematicTransitionStageProps> =
         </svg>
       )}
 
-      {/* Atmospheric Transition Backdrop */}
+      {/* Atmospheric Transition Backdrop (no backdrop-filter over WebGL canvas) */}
       <div
         ref={backdropRef}
-        className={`absolute inset-0 bg-gradient-to-br ${backdropPalette[plan.kind]} backdrop-blur-[3px]`}
+        className={`absolute inset-0 bg-gradient-to-br ${backdropPalette[plan.kind]}`}
       />
+
+      {/* Experience 01 & 12: Continuous 3D Infinite Journal Page Corridor */}
+      {(plan.kind === 'journal-alive' ||
+        plan.kind === 'giant-book' ||
+        plan.kind === 'window-world' ||
+        plan.kind === 'detail-zoom') && (
+        <InfiniteJournalCorridor3D
+          active={Boolean(plan)}
+          durationMs={plan.durationMs}
+          direction={plan.direction}
+        />
+      )}
 
       {/* High-DPI Canvas Particles / Ink / Underwater / Stardust Layer */}
       <TransitionCanvasFX
@@ -606,14 +620,15 @@ export const CinematicTransitionStage: React.FC<CinematicTransitionStageProps> =
         />
       )}
 
-      {/* A. LIQUID GLASS TRANSFORMATION */}
+      {/* Experience 03: REALITY DISTORTION WEBGL SHADER LIQUID GLASS */}
       {plan.kind === 'liquid-glass' && (
         <div
           ref={glassVeilRef}
           aria-hidden="true"
-          style={{ filter: 'url(#naila-liquid-glass)' }}
-          className="absolute inset-0 z-[73] bg-[conic-gradient(from_120deg_at_50%_50%,rgba(247,196,220,0.45),rgba(196,184,244,0.42),rgba(166,224,245,0.45),rgba(255,232,214,0.45),rgba(247,196,220,0.45))] backdrop-blur-[10px]"
-        />
+          className="absolute inset-0 z-[73]"
+        >
+          <LiquidGlassSurface className="h-full w-full" intensity={1.5} />
+        </div>
       )}
 
       {/* C. WINDOW TO ANOTHER WORLD */}
@@ -713,7 +728,7 @@ export const CinematicTransitionStage: React.FC<CinematicTransitionStageProps> =
       <button
         type="button"
         onClick={onSkip}
-        className="pointer-events-auto absolute top-5 right-5 z-[76] border border-[#e3c6d4] bg-white/90 px-4 py-1.5 text-xs font-semibold text-[var(--ink-plum)] shadow-md backdrop-blur-sm transition hover:border-[var(--rose-accent)] cursor-pointer"
+        className="pointer-events-auto absolute top-5 right-5 z-[76] border border-[#e3c6d4] bg-white/95 px-4 py-1.5 text-xs font-semibold text-[var(--ink-plum)] shadow-md transition hover:border-[var(--rose-accent)] cursor-pointer"
       >
         {isAz ? 'Keçidi ötür →' : 'Skip transition →'}
       </button>

@@ -1,8 +1,10 @@
-import React from 'react';
-import { Bookmark, Mail, RotateCcw } from 'lucide-react';
+import React, { useState } from 'react';
+import { Bookmark, Mail, RotateCcw, Sparkles } from 'lucide-react';
 import { SignatureButterfly } from './SignatureButterfly';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { AZ_PROFILE } from '../../i18n/azData';
+import { journalAudio } from '../../audio/journalAudio';
+import { DisappearingCosmos3D } from './universe/DisappearingCosmos3D';
 
 interface JournalClosingCoverProps {
   onLeaveNote: () => void;
@@ -19,6 +21,11 @@ export const JournalClosingCover: React.FC<JournalClosingCoverProps> = ({
   onReturnBeginning,
 }) => {
   const { isAz } = useLanguage();
+  const [dissolved, setDissolved] = useState(false);
+
+  if (dissolved) {
+    return <DisappearingCosmos3D onReassemble={() => setDissolved(false)} />;
+  }
 
   return (
     <div className="relative flex min-h-[560px] flex-col items-center justify-center overflow-hidden rounded-[22px] bg-gradient-to-b from-[#fce8df] via-[#f6d6d6] to-[#eac0cc] p-6 text-center shadow-inner sm:p-10">
@@ -111,6 +118,20 @@ export const JournalClosingCover: React.FC<JournalClosingCoverProps> = ({
         >
           <RotateCcw className="h-3.5 w-3.5 text-[var(--rose-accent)]" aria-hidden="true" />
           <span>{isAz ? 'Jurnalın əvvəlinə qayıt' : 'Return to beginning of journal'}</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            journalAudio.playSparkle(4);
+            setDissolved(true);
+          }}
+          className="inline-flex items-center gap-2 rounded-full border border-[#d9ae72] bg-[#2c1939] px-5 py-3 text-xs font-semibold text-[#ffe8c2] shadow-lg transition hover:bg-[#3f2352] active:scale-[0.98] cursor-pointer"
+        >
+          <Sparkles className="h-3.5 w-3.5 text-[#f3cf98]" aria-hidden="true" />
+          <span>
+            {isAz ? 'Səhifələrin ulduza çevrilməsini izlə ✧' : 'Dissolve diary into stars ✧'}
+          </span>
         </button>
       </div>
     </div>

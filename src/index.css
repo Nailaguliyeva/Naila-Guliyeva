@@ -601,3 +601,133 @@ body {
 .journal-chapter-header h2 {
   text-wrap: balance;
 }
+
+/* ============================================================================
+   DIGITAL UNIVERSE — CURSOR LIGHT, FABRIC PHYSICS & SECRET ALTERNATE UNIVERSE
+   ============================================================================ */
+
+.journal-desk-root {
+  position: relative;
+}
+
+/* Experience 17: Subtle cursor-shifting ambient glow behind the diary */
+.journal-desk-root::before {
+  content: '';
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background: radial-gradient(
+    520px circle at var(--universe-glow-x, 50%) var(--universe-glow-y, 35%),
+    rgba(255, 224, 198, 0.24) 0%,
+    rgba(232, 146, 178, 0.1) 42%,
+    transparent 74%
+  );
+  transition: opacity 400ms ease;
+}
+
+/* Experience 10: Breeze-reactive fabric veil and gentle satin ribbon sway */
+@keyframes curtainBreeze {
+  0%, 100% {
+    transform: translateX(-8px) skewX(-2deg);
+    opacity: 0.25;
+  }
+  50% {
+    transform: translateX(10px) skewX(2deg);
+    opacity: 0.45;
+  }
+}
+
+.fabric-curtain-veil {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 245, 249, 0.55) 0%,
+    rgba(255, 232, 240, 0.22) 60%,
+    transparent 100%
+  );
+  animation: curtainBreeze 8s ease-in-out infinite;
+}
+
+@keyframes ribbonBreeze {
+  0%, 100% {
+    transform: rotate(-0.6deg);
+  }
+  50% {
+    transform: rotate(1.1deg);
+  }
+}
+
+.ribbon-bookmark {
+  transform-origin: top center;
+  animation: ribbonBreeze 5.5s ease-in-out infinite;
+}
+
+.paper-physics-curl {
+  transition: transform 280ms var(--ease-journal), box-shadow 280ms var(--ease-journal);
+}
+.paper-physics-curl:hover {
+  transform: perspective(1000px) rotateX(1deg) rotateY(-1deg) translateY(-2px);
+}
+
+/* Experience 19: Secret Alternate Universe — Moonlit Rose Observatory */
+.universe-alternate .journal-desk-root {
+  background-image: linear-gradient(145deg, #1b1028 0%, #2b173c 52%, #190e26 100%) !important;
+}
+
+.universe-alternate .journal-desk-root::before {
+  background: radial-gradient(
+    560px circle at var(--universe-glow-x, 50%) var(--universe-glow-y, 35%),
+    rgba(246, 207, 138, 0.16) 0%,
+    rgba(217, 107, 148, 0.12) 45%,
+    transparent 74%
+  );
+}
+
+.universe-alternate .journal-leather-cover {
+  border-color: #7c487c !important;
+  background-image: linear-gradient(135deg, #4f2556 0%, #3a1942 52%, #291132 100%) !important;
+  box-shadow: 0 32px 80px -16px rgba(10, 4, 18, 0.8) !important;
+}
+
+.universe-alternate .journal-paper {
+  background-color: #fdf5fa;
+  background-image:
+    radial-gradient(rgba(128, 72, 162, 0.05) 1px, transparent 0),
+    radial-gradient(rgba(217, 162, 82, 0.045) 1px, transparent 0),
+    linear-gradient(180deg, rgba(255, 252, 255, 0.94) 0%, rgba(246, 232, 246, 0.85) 100%);
+}
+
+.universe-alternate .journal-desk-root footer {
+  border-color: rgba(212, 166, 224, 0.3);
+  color: #e9d2e4;
+}
+
+.universe-alternate .journal-desk-root footer .text-\[var\(--ink-plum\)\] {
+  color: #fff3fa;
+}
+
+.universe-alternate .journal-desk-root footer a[aria-label] {
+  background-color: rgba(48, 28, 66, 0.92);
+  border-color: #b485c7;
+  color: #fde3ef;
+}
+
+.universe-alternate .journal-desk-root > nav button[aria-current='page'] {
+  border-color: #f3cf98;
+  background-color: #6b387c;
+  color: #fff5ea;
+}
+
+.universe-alternate .journal-desk-root > nav button:not([aria-current='page']) {
+  border-color: rgba(180, 133, 199, 0.48);
+  background-color: rgba(44, 25, 62, 0.9);
+  color: #f4dfee;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fabric-curtain-veil,
+  .ribbon-bookmark {
+    animation: none !important;
+  }
+}
+

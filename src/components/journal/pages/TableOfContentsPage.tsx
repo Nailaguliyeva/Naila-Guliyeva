@@ -9,6 +9,9 @@ import {
 import { useLanguage } from '../../../i18n/LanguageContext';
 import { AZ_AUTHOR_NOTES, AZ_CHAPTERS, AZ_PROFILE } from '../../../i18n/azData';
 import { AuthorNoteSticker } from '../AuthorNoteSticker';
+import { useUniverse } from '../universe/UniverseContext';
+import { ObservatoryStarToken } from '../universe/ObservatoryStarToken';
+import { Sparkles, Keyboard } from 'lucide-react';
 
 interface TableOfContentsPageProps {
   onSelectChapter: (id: JournalChapterId) => void;
@@ -20,6 +23,7 @@ export const TableOfContentsPage: React.FC<TableOfContentsPageProps> = ({
   visitedChapters = [],
 }) => {
   const { isAz } = useLanguage();
+  const { setPortalOpen, setTypewriterOpen } = useUniverse();
   const chapters = JOURNAL_CHAPTERS.filter((c) => c.id !== 'toc');
   const discoveredCount = chapters.filter((c) => visitedChapters.includes(c.id)).length;
 
@@ -71,14 +75,40 @@ export const TableOfContentsPage: React.FC<TableOfContentsPageProps> = ({
           </div>
         </div>
 
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-dashed border-[#d7b0c0] pt-4">
-          <AuthorNoteSticker
-            note={isAz ? AZ_AUTHOR_NOTES.toc : AUTHOR_HIDDEN_NOTES.toc}
-            label={isAz ? 'Jurnal ipucu' : 'Journal tip'}
-          />
-          <span className="font-hand text-xl text-[var(--rose-accent)]">
-            {isAz ? 'Fəsli çevir →' : 'Turn a chapter →'}
-          </span>
+        <div className="mt-6 space-y-3 border-t border-dashed border-[#d7b0c0] pt-4">
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setPortalOpen(true)}
+              className="inline-flex items-center gap-1.5 border border-[#d6b2c2] bg-white/95 px-3 py-1.5 text-xs font-semibold text-[var(--rose-accent)] shadow-2xs transition hover:border-[var(--rose-accent)] cursor-pointer"
+            >
+              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{isAz ? 'Şüşə Kürə Portalı' : 'Glass Globe Portal'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setTypewriterOpen(true)}
+              className="inline-flex items-center gap-1.5 border border-[#d6b2c2] bg-white/95 px-3 py-1.5 text-xs font-semibold text-[var(--ink-plum)] shadow-2xs transition hover:border-[var(--rose-accent)] cursor-pointer"
+            >
+              <Keyboard className="h-3.5 w-3.5 text-[var(--rose-accent)]" aria-hidden="true" />
+              <span>{isAz ? 'Yazı Makinası' : 'Typewriter Index'}</span>
+            </button>
+            <ObservatoryStarToken
+              starId="star-toc"
+              hintEn="First Observatory Star (1/3)"
+              hintAz="Birinci Rəsədxana Ulduzu (1/3)"
+            />
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <AuthorNoteSticker
+              note={isAz ? AZ_AUTHOR_NOTES.toc : AUTHOR_HIDDEN_NOTES.toc}
+              label={isAz ? 'Jurnal ipucu' : 'Journal tip'}
+            />
+            <span className="font-hand text-xl text-[var(--rose-accent)]">
+              {isAz ? 'Fəsli çevir →' : 'Turn a chapter →'}
+            </span>
+          </div>
         </div>
       </div>
 

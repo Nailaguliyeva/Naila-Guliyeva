@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Github, Volume2, VolumeX, RotateCcw, Bookmark, Globe } from 'lucide-react';
+import { Github, Volume2, VolumeX, RotateCcw, Bookmark, Globe, Sparkles, Keyboard, Moon, Sun, Trash2 } from 'lucide-react';
 import {
   JOURNAL_CHAPTERS,
   PROFILE,
@@ -25,6 +25,15 @@ import { ProjectsPage } from './pages/ProjectsPage';
 import { HobbiesPage } from './pages/HobbiesPage';
 import { OceanGamePage } from './pages/OceanGamePage';
 import { SecretMessagePage } from './pages/SecretMessagePage';
+import {
+  TOTAL_OBSERVATORY_STARS,
+  UniverseProvider,
+  useUniverse,
+} from './universe/UniverseContext';
+import { UniverseLivingBackdrop } from './universe/UniverseLivingBackdrop';
+import { ZeroGravityDeskProps } from './universe/ZeroGravityDeskProps';
+import { GlassWorldPortal3D } from './universe/GlassWorldPortal3D';
+import { InteractiveTypewriter } from './universe/InteractiveTypewriter';
 
 const VISITED_STORAGE_KEY = 'naila_journal_visited_chapters_v1';
 const EXPLORABLE_CHAPTER_IDS: JournalChapterId[] = [
@@ -97,13 +106,60 @@ const CHAPTER_ATMOSPHERE: Record<
   },
 };
 
-export const JournalShell: React.FC<JournalShellProps> = ({
+export const JournalShell: React.FC<JournalShellProps> = (props) => {
+  const [chapterIndex, setChapterIndex] = useState(0);
+  const [activeTransition, setActiveTransition] = useState<ActiveTransitionPlan | null>(null);
+  const currentChapter = JOURNAL_CHAPTERS[chapterIndex];
+
+  return (
+    <UniverseProvider
+      currentChapterId={currentChapter.id}
+      isTransitioning={Boolean(activeTransition)}
+    >
+      <JournalShellInner
+        {...props}
+        chapterIndex={chapterIndex}
+        setChapterIndex={setChapterIndex}
+        activeTransition={activeTransition}
+        setActiveTransition={setActiveTransition}
+      />
+    </UniverseProvider>
+  );
+};
+
+interface JournalShellInnerProps extends JournalShellProps {
+  chapterIndex: number;
+  setChapterIndex: React.Dispatch<React.SetStateAction<number>>;
+  activeTransition: ActiveTransitionPlan | null;
+  setActiveTransition: React.Dispatch<React.SetStateAction<ActiveTransitionPlan | null>>;
+}
+
+const JournalShellInner: React.FC<JournalShellInnerProps> = ({
   isMuted,
   onToggleMute,
   onReplayIntro,
+  chapterIndex,
+  setChapterIndex,
+  activeTransition,
+  setActiveTransition,
 }) => {
   const { lang, toggleLang, isAz } = useLanguage();
-  const [chapterIndex, setChapterIndex] = useState(0);
+  const {
+    collectedStars,
+    secretUniverseUnlocked,
+    alternateUniverseActive,
+    toggleAlternateUniverse,
+    previousChapterOnReturn,
+    visitCount,
+    recordCurrentChapterVisit,
+    recentUnlockBanner,
+    dismissUnlockBanner,
+    typewriterOpen,
+    setTypewriterOpen,
+    portalOpen,
+    setPortalOpen,
+  } = useUniverse();
+
   const [turnDirection, setTurnDirection] = useState<'next' | 'prev'>('next');
   const [flipKey, setFlipKey] = useState(0);
   const [easterEggOpen, setEasterEggOpen] = useState(false);
@@ -113,7 +169,6 @@ export const JournalShell: React.FC<JournalShellProps> = ({
   );
   const [inBookshelfSubtab, setInBookshelfSubtab] = useState(false);
   const [isJournalClosed, setIsJournalClosed] = useState(false);
-  const [activeTransition, setActiveTransition] = useState<ActiveTransitionPlan | null>(null);
   const pendingSwapRef = useRef<(() => void) | null>(null);
   const transitionCounterRef = useRef(0);
 
@@ -130,6 +185,7 @@ export const JournalShell: React.FC<JournalShellProps> = ({
   useEffect(() => {
     if (isJournalClosed) return;
     if (!EXPLORABLE_CHAPTER_IDS.includes(currentChapter.id)) return;
+    recordCurrentChapterVisit(currentChapter.id);
     setVisitedChapters((prev) => {
       if (prev.includes(currentChapter.id)) return prev;
       const next = [...prev, currentChapter.id];
@@ -140,7 +196,17 @@ export const JournalShell: React.FC<JournalShellProps> = ({
       }
       return next;
     });
-  }, [currentChapter.id, isJournalClosed]);
+  }, [currentChapter.id, isJournalClosed, recordCurrentChapterVisit]);
+
+  const handleResetExplorationMemory = () => {
+    try {
+      window.localStorage.removeItem(VISITED_STORAGE_KEY);
+      window.localStorage.removeItem('naila_journal_last_chapter_v1');
+    } catch {
+      // Ignore
+    }
+    setVisitedChapters([]);
+  };
 
   useEffect(() => {
     if (currentChapter.id !== 'hobbies') {
@@ -339,8 +405,10 @@ export const JournalShell: React.FC<JournalShellProps> = ({
 
   return (
     <div
-      className={`journal-sparkle-cursor min-h-screen bg-gradient-to-br ${atmosphere.deskWash} px-3 py-4 transition-colors duration-700 sm:px-6 sm:py-6`}
+      className={`journal-desk-root journal-sparkle-cursor min-h-screen bg-gradient-to-br ${atmosphere.deskWash} px-3 py-4 transition-colors duration-700 sm:px-6 sm:py-6`}
     >
+      <UniverseLivingBackdrop />
+      <ZeroGravityDeskProps />
       <SparkleCursorTrail />
       <RoamingSignatureButterfly paused={Boolean(activeTransition) || isJournalClosed} />
       <CinematicTransitionStage
@@ -350,8 +418,41 @@ export const JournalShell: React.FC<JournalShellProps> = ({
         onSkip={handleTransitionSkip}
       />
 
-      {/* Clean Single-Row Top Navigation Bar with Sound, Language Switcher, Intro & GitHub */}
-      <header className="mx-auto mb-6 flex max-w-6xl items-center justify-between gap-4 rounded-xl border border-[#d5aebf] bg-[#fff8f5]/90 px-4 py-3 shadow-[0_8px_24px_rgba(95,39,60,0.06)] backdrop-blur-md">
+      <GlassWorldPortal3D
+        open={portalOpen}
+        onClose={() => setPortalOpen(false)}
+        onEnterChapter={goToChapterId}
+      />
+
+      <InteractiveTypewriter
+        open={typewriterOpen}
+        onClose={() => setTypewriterOpen(false)}
+        onNavigateChapter={goToChapterId}
+      />
+
+      {/* Secret Alternate Universe Unlocked Toast */}
+      {recentUnlockBanner && (
+        <div className="fixed top-20 left-1/2 z-[82] -translate-x-1/2 animate-letter-unfold">
+          <div className="flex items-center gap-3 rounded-full border-2 border-[#f3cf98] bg-[#2a163b] px-5 py-2.5 text-xs font-medium text-[#fff5e4] shadow-2xl">
+            <Sparkles className="h-4 w-4 text-[#f3cf98]" aria-hidden="true" />
+            <span>
+              {isAz
+                ? 'Gizli Ay İşıqlı Rəsədxana Kainatı açıldı!'
+                : 'Secret Moonlit Rose Observatory Universe unlocked!'}
+            </span>
+            <button
+              type="button"
+              onClick={dismissUnlockBanner}
+              className="rounded-full bg-white/15 px-2 py-0.5 text-[10px] hover:bg-white/25 cursor-pointer"
+            >
+              OK
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Clean Single-Row Top Navigation Bar */}
+      <header className="relative z-20 mx-auto mb-6 flex max-w-6xl items-center justify-between gap-3 rounded-xl border border-[#d5aebf] bg-[#fff8f5]/95 px-4 py-3 shadow-[0_8px_24px_rgba(95,39,60,0.08)]">
         <button
           type="button"
           onClick={() => goToChapterId('toc')}
@@ -384,7 +485,59 @@ export const JournalShell: React.FC<JournalShellProps> = ({
           })}
         </nav>
 
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          {secretUniverseUnlocked && (
+            <button
+              type="button"
+              onClick={toggleAlternateUniverse}
+              title={
+                isAz
+                  ? 'Gizli Ay İşıqlı Kainat / Gündüz rejimi keçidi'
+                  : 'Switch between Pink Daylight & Moonlit Observatory Universe'
+              }
+              className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition cursor-pointer whitespace-nowrap shrink-0 ${
+                alternateUniverseActive
+                  ? 'border-[#f3cf98] bg-[#2c193b] text-[#fde7be]'
+                  : 'border-[#c595d6] bg-[#f7effc] text-[#5c2c73]'
+              }`}
+            >
+              {alternateUniverseActive ? (
+                <Sun className="h-3.5 w-3.5 text-[#f3cf98]" aria-hidden="true" />
+              ) : (
+                <Moon className="h-3.5 w-3.5" aria-hidden="true" />
+              )}
+              <span className="hidden xl:inline">
+                {isAz
+                  ? alternateUniverseActive
+                    ? 'Gündüz'
+                    : 'Rəsədxana'
+                  : alternateUniverseActive
+                    ? 'Daylight'
+                    : 'Observatory'}
+              </span>
+            </button>
+          )}
+
+          <button
+            type="button"
+            onClick={() => setPortalOpen(true)}
+            title={isAz ? 'Şüşə Kürə Portalı' : 'Glass Globe Miniature World Portal'}
+            className="inline-flex items-center gap-1 rounded-lg border border-[#d6b2c2] bg-white px-2.5 py-1.5 text-xs font-medium text-[var(--rose-accent)] transition hover:border-[var(--rose-accent)] cursor-pointer whitespace-nowrap shrink-0"
+          >
+            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+            <span className="hidden xl:inline">{isAz ? 'Kürə' : 'Globe'}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setTypewriterOpen(true)}
+            title={isAz ? 'İnteraktiv Yazı Makinası' : 'Interactive Typewriter Index'}
+            className="inline-flex items-center gap-1 rounded-lg border border-[#d6b2c2] bg-white px-2.5 py-1.5 text-xs font-medium text-[var(--ink-plum)] transition hover:border-[var(--rose-accent)] cursor-pointer whitespace-nowrap shrink-0"
+          >
+            <Keyboard className="h-3.5 w-3.5 text-[var(--rose-accent)]" aria-hidden="true" />
+            <span className="hidden xl:inline">{isAz ? 'Axtar' : 'Typewriter'}</span>
+          </button>
+
           <button
             type="button"
             onClick={toggleLang}
@@ -418,7 +571,7 @@ export const JournalShell: React.FC<JournalShellProps> = ({
                   ? 'Sound is off — click to enable'
                   : 'Sound is on — click to mute'
             }
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#d6b2c2] bg-white/90 px-3 py-1.5 text-xs font-medium text-[var(--ink-plum)] transition hover:border-[var(--rose-accent)] active:scale-[0.98] cursor-pointer whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#d6b2c2] bg-white/90 px-2.5 py-1.5 text-xs font-medium text-[var(--ink-plum)] transition hover:border-[var(--rose-accent)] active:scale-[0.98] cursor-pointer whitespace-nowrap shrink-0"
           >
             {isMuted ? (
               <VolumeX className="h-3.5 w-3.5 text-[var(--ink-soft)]" aria-hidden="true" />
@@ -434,7 +587,7 @@ export const JournalShell: React.FC<JournalShellProps> = ({
             type="button"
             onClick={onReplayIntro}
             title={isAz ? 'Giriş səhnəsini təkrar izlə' : 'Replay cinematic introduction'}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#d6b2c2] bg-white/90 px-3 py-1.5 text-xs font-medium text-[var(--ink-soft)] transition hover:border-[var(--rose-accent)] active:scale-[0.98] cursor-pointer whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#d6b2c2] bg-white/90 px-2.5 py-1.5 text-xs font-medium text-[var(--ink-soft)] transition hover:border-[var(--rose-accent)] active:scale-[0.98] cursor-pointer whitespace-nowrap shrink-0"
           >
             <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
             <span className="hidden sm:inline">{isAz ? 'Giriş' : 'Intro'}</span>
@@ -446,19 +599,19 @@ export const JournalShell: React.FC<JournalShellProps> = ({
             rel="noopener noreferrer"
             aria-label={isAz ? 'Veb-saytın GitHub repozitoriyasını aç' : 'Open website GitHub repository'}
             title={isAz ? 'Veb-saytın GitHub Repozitoriyası' : 'Website GitHub Repository'}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--rose-accent)] px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:bg-[var(--cover-burgundy)] active:scale-[0.98] whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--rose-accent)] px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:bg-[var(--cover-burgundy)] active:scale-[0.98] whitespace-nowrap shrink-0"
           >
             <Github className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>GitHub</span>
+            <span className="hidden sm:inline">GitHub</span>
           </a>
         </div>
       </header>
 
       {/* Desk Atmosphere Shelf: Changing Story Window & Exploration Memory Stamp */}
-      <div className="mx-auto mb-4 flex max-w-6xl flex-wrap items-end justify-between gap-4 px-2">
-        <div className="flex items-center gap-3">
-          <div className="border border-dashed border-[#cfa4b6] bg-[#fff9f7]/85 px-3.5 py-2 shadow-xs">
-            <div className="flex items-center gap-2">
+      <div className="relative z-10 mx-auto mb-4 flex max-w-6xl flex-wrap items-end justify-between gap-4 px-2">
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="border border-dashed border-[#cfa4b6] bg-[#fff9f7]/92 px-3.5 py-2 shadow-xs">
+            <div className="flex flex-wrap items-center gap-2">
               <div
                 className="journal-progress-track"
                 role="progressbar"
@@ -480,24 +633,46 @@ export const JournalShell: React.FC<JournalShellProps> = ({
               </div>
               <span className="font-mono-num text-[11px] font-semibold text-[var(--ink-plum)]">
                 {isAz
-                  ? `${discoveredCount} / ${EXPLORABLE_CHAPTER_IDS.length} fəsil kəşf edildi`
-                  : `${discoveredCount} / ${EXPLORABLE_CHAPTER_IDS.length} chapters discovered`}
+                  ? `${discoveredCount} / ${EXPLORABLE_CHAPTER_IDS.length} fəsil`
+                  : `${discoveredCount} / ${EXPLORABLE_CHAPTER_IDS.length} chapters`}
               </span>
+              <span className="font-mono-num text-[10px] text-[#9c6a24]">
+                · ★ {collectedStars.length}/{TOTAL_OBSERVATORY_STARS}
+              </span>
+              {visitedChapters.length > 0 && (
+                <button
+                  type="button"
+                  onClick={handleResetExplorationMemory}
+                  title={isAz ? 'Yaddaşı sıfırla' : 'Reset visitor exploration memory'}
+                  className="inline-flex items-center gap-0.5 text-[10px] text-[var(--ink-soft)] underline hover:text-[var(--rose-accent)] cursor-pointer"
+                >
+                  <Trash2 className="h-2.5 w-2.5" aria-hidden="true" />
+                  <span>{isAz ? 'sıfırla' : 'reset'}</span>
+                </button>
+              )}
             </div>
             <p className="font-hand mt-0.5 text-base leading-none text-[var(--rose-accent)]">
-              {isAz
-                ? discoveredCount === EXPLORABLE_CHAPTER_IDS.length
-                  ? 'Bütün fəsillər kəşf edildi — bu jurnal xatırlayır ♡'
-                  : 'Kəşf etdiyin hər fəsli xatırlayan bir jurnal'
-                : discoveredCount === EXPLORABLE_CHAPTER_IDS.length
-                  ? 'Every chapter explored — this journal remembers ♡'
-                  : 'A journal that remembers every chapter you explore'}
+              {visitCount > 1 && previousChapterOnReturn && chapterIndex === 0
+                ? isAz
+                  ? `Xoş gəldin (#${visitCount}) · sonuncu dəfə: ${AZ_CHAPTERS[previousChapterOnReturn].label}`
+                  : `Welcome back (visit #${visitCount}) · last explored: ${JOURNAL_CHAPTERS.find((c) => c.id === previousChapterOnReturn)?.label}`
+                : isAz
+                  ? discoveredCount === EXPLORABLE_CHAPTER_IDS.length
+                    ? 'Bütün fəsillər kəşf edildi — bu jurnal xatırlayır ♡'
+                    : 'Kəşf etdiyin hər fəsli xatırlayan bir jurnal'
+                  : discoveredCount === EXPLORABLE_CHAPTER_IDS.length
+                    ? 'Every chapter explored — this journal remembers ♡'
+                    : 'A journal that remembers every chapter you explore'}
             </p>
           </div>
         </div>
 
         <div className="flex items-end gap-3">
-          <span className="font-hand hidden text-lg text-[var(--ink-soft)] sm:inline">
+          <span
+            className={`font-hand hidden text-lg sm:inline ${
+              alternateUniverseActive ? 'text-[#f3d8e6]' : 'text-[var(--ink-soft)]'
+            }`}
+          >
             {isAz ? 'Pəncərəmdən kənarda →' : 'Outside my window →'}
           </span>
           <StoryWindow
@@ -523,7 +698,7 @@ export const JournalShell: React.FC<JournalShellProps> = ({
           }`}
         >
           {/* Leather Hardcover Board with Stitched Trim & Brass Corners */}
-          <div className="relative rounded-[26px] border-[3px] border-[#b45678] bg-gradient-to-br from-[#d984a1] via-[#c7698a] to-[#a64b6d] p-3 shadow-[0_32px_70px_-20px_rgba(68,20,38,0.48)] sm:p-5">
+          <div className="journal-leather-cover relative rounded-[26px] border-[3px] border-[#b45678] bg-gradient-to-br from-[#d984a1] via-[#c7698a] to-[#a64b6d] p-3 shadow-[0_32px_70px_-20px_rgba(68,20,38,0.48)] transition-colors duration-700 sm:p-5">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-2 rounded-[20px] border border-dashed border-[#f7d8b5]/55"

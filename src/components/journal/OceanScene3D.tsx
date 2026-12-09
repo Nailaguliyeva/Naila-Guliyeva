@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import gsap from 'gsap';
 import type { OceanBottleTheme } from '../../data/journalData';
+import { isSoftwareGlRenderer, useUniverse } from './universe/UniverseContext';
 
 export type BottleStage = 'ashore' | 'uncorking' | 'revealed';
 
@@ -117,6 +118,13 @@ export const OceanScene3D: React.FC<OceanScene3DProps> = ({
   const corkGroupRef = useRef<THREE.Group | null>(null);
   const scrollGroupRef = useRef<THREE.Group | null>(null);
 
+  const { registerHeavyWebGL, unregisterHeavyWebGL } = useUniverse();
+
+  useEffect(() => {
+    registerHeavyWebGL('ocean');
+    return () => unregisterHeavyWebGL('ocean');
+  }, [registerHeavyWebGL, unregisterHeavyWebGL]);
+
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
@@ -140,7 +148,7 @@ export const OceanScene3D: React.FC<OceanScene3DProps> = ({
     const width = container.clientWidth || 760;
     const height = container.clientHeight || 460;
     renderer.setSize(width, height);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(isSoftwareGlRenderer ? 1 : Math.min(window.devicePixelRatio || 1, 2));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.18;
     container.innerHTML = '';
@@ -192,10 +200,10 @@ export const OceanScene3D: React.FC<OceanScene3DProps> = ({
     haloMesh.lookAt(camera.position);
     scene.add(haloMesh);
 
-    // Animated Undulating Ocean Surface
-    const oceanGeo = new THREE.PlaneGeometry(28, 20, 54, 42);
+    // GPU Vertex-Displaced Ocean Surface (avoids per-frame CPU normal recomputation)
+    const oceanGeo = new THREE.PlaneGeometry(28, 20, 48, 38);
     oceanGeo.rotateX(-Math.PI / 2);
-    const oceanBasePos = oceanGeo.attributes.position.array.slice() as Float32Array;
+    const oceanWaveTime = { value: 0 };
     const oceanMat = new THREE.MeshPhysicalMaterial({
       color: 0x1b3759,
       emissive: 0x0b162a,
@@ -205,6 +213,18 @@ export const OceanScene3D: React.FC<OceanScene3DProps> = ({
       clearcoatRoughness: 0.12,
       reflectivity: 0.92,
     });
+    oceanMat.onBeforeCompile = (shader) => {
+      shader.uniforms.uWaveTime = oceanWaveTime;
+      shader.vertexShader =
+        `uniform float uWaveTime;\n` +
+        shader.vertexShader.replace(
+          '#include <begin_vertex>',
+          `#include <begin_vertex>
+          float wA = sin(transformed.x * 0.62 + uWaveTime * 1.15) * 0.09;
+          float wB = cos(transformed.z * 0.78 + uWaveTime * 0.92) * 0.07;
+          transformed.y += wA + wB;`
+        );
+    };
     const oceanMesh = new THREE.Mesh(oceanGeo, oceanMat);
     oceanMesh.position.y = -0.18;
     oceanMesh.position.z = -3.0;
@@ -401,19 +421,7 @@ export const OceanScene3D: React.FC<OceanScene3DProps> = ({
     const animate = () => {
       frameId = window.requestAnimationFrame(animate);
       const t = reducedMotion ? 0 : clock.getElapsedTime();
-
-      // Soft rolling ocean waves
-      const posAttr = oceanGeo.attributes.position as THREE.BufferAttribute;
-      for (let i = 0; i < posAttr.count; i++) {
-        const bx = oceanBasePos[i * 3];
-        const bz = oceanBasePos[i * 3 + 2];
-        const wave =
-          Math.sin(bx * 0.62 + t * 1.15) * 0.09 +
-          Math.cos(bz * 0.78 + t * 0.92) * 0.07;
-        posAttr.setY(i, oceanBasePos[i * 3 + 1] + wave);
-      }
-      posAttr.needsUpdate = true;
-      oceanGeo.computeVertexNormals();
+      oceanWaveTime.value = t;
 
       // Drift sea-light particles softly
       if (!reducedMotion) {

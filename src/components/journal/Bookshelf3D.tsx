@@ -7,6 +7,7 @@ import { journalAudio } from '../../audio/journalAudio';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { AZ_BOOKS } from '../../i18n/azData';
 import { BookReflectionsSlip } from './BookReflectionsSlip';
+import { useUniverse } from './universe/UniverseContext';
 
 const isSoftwareGl = (() => {
   if (typeof document === 'undefined') return false;
@@ -186,6 +187,13 @@ export const Bookshelf3D: React.FC = () => {
   const selectedIdRef = useRef<string | null>(BOOK_COLLECTION[0].id);
   selectedIdRef.current = selectedBook?.id ?? null;
   const selectedBookAz = selectedBook ? AZ_BOOKS[selectedBook.id] : undefined;
+
+  const { registerHeavyWebGL, unregisterHeavyWebGL } = useUniverse();
+
+  useEffect(() => {
+    registerHeavyWebGL('bookshelf');
+    return () => unregisterHeavyWebGL('bookshelf');
+  }, [registerHeavyWebGL, unregisterHeavyWebGL]);
 
   useEffect(() => {
     const container = mountRef.current;
@@ -764,12 +772,14 @@ export const Bookshelf3D: React.FC = () => {
               </p>
             </div>
 
-            {/* Little Words, Lasting Impressions — Vintage Paper Slip Reflections */}
+            {/* Verified Book Quotations — Vintage Paper Slip */}
             <BookReflectionsSlip
               bookId={selectedBook.id}
-              reflections={
-                isAz && selectedBookAz ? selectedBookAz.reflections : selectedBook.reflections
-              }
+              bookTitle={selectedBook.title}
+              author={selectedBook.author}
+              reflections={selectedBook.reflections}
+              quoteLanguage={isAz ? selectedBook.quoteLanguageAz : selectedBook.quoteLanguage}
+              editionNote={isAz ? selectedBook.quoteEditionNoteAz : selectedBook.quoteEditionNote}
             />
           </div>
         ) : null}

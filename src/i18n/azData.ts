@@ -264,7 +264,6 @@ export const AZ_BOOKS: Record<
     collectionTag?: string;
     synopsisLabel: string;
     synopsis: string;
-    reflections: string[];
   }
 > = {
   'book-enkaz': {
@@ -272,12 +271,6 @@ export const AZ_BOOKS: Record<
     synopsisLabel: 'Kitab haqqında',
     synopsis:
       'Beş gənc yad insan — Kumru, Uraz, Nisan, Eren və Bulut — qeyri-adi bir televiziya yarışmasına qatılır. Onlar dağıdılmış bir evdə oyanır və yeraltı mühitdə ipuclarını izləyərək yolu tapmalı olurlar. Adi yarışma kimi başlayan hadisələr getdikcə gözlənilməz açılışlar, insan münasibətləri və gizli mübarizələrlə dolu mürəkkəb bir səyahətə çevrilir.',
-    reflections: [
-      'Bəzən sağ qalmağın ən çətin hissəsi davam etmək üçün bir səbəb tapmaqdır.',
-      'Dağıntıların altında belə ümid nəfəs almağın bir yolunu tapa bilər.',
-      'Şərait insanın əsl üzünü üzə çıxarana qədər onu heç vaxt tam tanımırsan.',
-      'Bəzi bağlar hər şeyin dağıldığı yerdə yaranır.',
-    ],
   },
   'book-no26': {
     displayTitle: 'No. 26 (No. 26 & Daire 7)',
@@ -286,12 +279,6 @@ export const AZ_BOOKS: Record<
     synopsisLabel: 'Seriya haqqında',
     synopsis:
       'Hekayə No. 26-dakı gözlənilməz qarşılaşmadan sonra həyatları bir-birinə qarışan Mine və Efedən bəhs edir. Mine keçmişindən ağır xatirələr daşıyır, Efenin qəfil şöhrəti isə öz çətinliklərini gətirir. Onların hekayəsi Daire 7-də davam edərək sevginin, ağrılı xatirələrin, ailə təcrübələrinin və yeni başlanğıcların həyatlarını necə formalaşdırdığını araşdırır.',
-    reflections: [
-      'Bəzi qarşılaşmalar bütün bir həyatın istiqamətini dəyişir.',
-      'Hər təbəssümün arxasında heç kimin bilmədiyi bir hekayə ola bilər.',
-      'Bəzən həyatımıza gözlənilmədən girən insanlar ən çox xatırladıqlarımıza çevrilir.',
-      'Sevgi hər zaman kimisə tapmaq deyil; bəzən özünü tapmaqdır.',
-    ],
   },
   'book-daire7': {
     displayTitle: 'Daire 7 (No. 26 & Daire 7)',
@@ -300,24 +287,12 @@ export const AZ_BOOKS: Record<
     synopsisLabel: 'Seriya haqqında',
     synopsis:
       'Hekayə No. 26-dakı gözlənilməz qarşılaşmadan sonra həyatları bir-birinə qarışan Mine və Efedən bəhs edir. Mine keçmişindən ağır xatirələr daşıyır, Efenin qəfil şöhrəti isə öz çətinliklərini gətirir. Onların hekayəsi Daire 7-də davam edərək sevginin, ağrılı xatirələrin, ailə təcrübələrinin və yeni başlanğıcların həyatlarını necə formalaşdırdığını araşdırır.',
-    reflections: [
-      'Keçmiş haqqında danışmağı dayandırsaq da, o yoxa çıxmır.',
-      'Bəzi qapıları açmaq çətindir, amma onları arxada buraxmaq daha da çətindir.',
-      'Birlikdə böyümək həm də ağrıdan şeylərlə üzləşməyi öyrənmək deməkdir.',
-      'Hər yeni başlanğıc özündən əvvəl gələn hər şeyin izlərini daşıyır.',
-    ],
   },
   'book-otenazi': {
     ratingDisplay: '★★★★★ (5/5)',
     synopsisLabel: 'Kitab haqqında',
     synopsis:
       'Yeşil özünü sirlərin, güc mübarizələrinin və gizli niyyətlərin gündəlik həyatı idarə etdiyi sirli və təhlükəli Ötenazi Okulu adlı müəssisədə tapır. Qeyri-müəyyənlik və asanlıqla güvənə bilməyəcəyi insanlarla əhatələnmiş halda çətin seçimlər və gözlənilməz həqiqətlərlə dolu bir dünyada yolunu tapmalıdır. Əsər fantaziya, sirr, gərginlik, cəsarət və sağ qalmaq mövzularını birləşdirir.',
-    reflections: [
-      'Həqiqət çox vaxt bizə inanmağımız deyilən şeylərin arxasında gizlənir.',
-      'Hər kəsin gizlədəcək bir şeyi olanda etibar mürəkkəbləşir.',
-      'Bəzən cəsarət ətrafındakı dünyanı sorğulamaq deməkdir.',
-      'Hər canavar qorxunc görünmür və hər qəhrəman qəhrəman kimi davranmır.',
-    ],
   },
   'book-donusum': {
     displayTitle: 'Dönüşüm (Çevrilmə)',
@@ -325,48 +300,24 @@ export const AZ_BOOKS: Record<
     synopsisLabel: 'Kitab haqqında',
     synopsis:
       'Qreqor Zamza bir səhər oyanıb nəhəng həşərata bənzər bir varlığa çevrildiyini görür. Adi həyatına davam edə bilməyən Qreqor ətrafındakılardan, xüsusən də ailəsindən getdikcə daha çox təcrid olunur. Kafka bu qeyri-adi çevrilmə vasitəsilə yadlaşmanı, kimliyi, ailə münasibətlərini, tənhalığı və cəmiyyət tərəfindən qəbul olunmağın mənasını araşdırır.',
-    reflections: [
-      'İnsan bir vaxtlar ev dediyi yerdə belə yad birinə çevrilə bilər.',
-      'Bəlkə də ən ağrılı çevrilmə başqalarının sənə baxışının dəyişməsidir.',
-      'Başa düşülmək və qəbul olunmaq həmişə eyni şey deyil.',
-      'Bəzən tənhalıq insanın fiziki olaraq tək qalmasından çox əvvəl başlayır.',
-    ],
   },
   'book-oluler': {
     ratingDisplay: '★★★★☆ (4/5)',
     synopsisLabel: 'Kitab haqqında',
     synopsis:
       'Gökçe Korkmaz yoxa çıxıb daha sonra ölü tapıldıqda onun işi ilə bağlı sirr açılmamış qalır. İllər sonra başqa bir cinayət keçmişi yenidən gündəmə gətirir və köhnə dostları əslində nə baş verdiyini araşdırmaq üçün bir araya toplayır. Cavab axtarışı zamanı gizli sirlər, mürəkkəb münasibətlər və həll olunmamış xatirələr üzə çıxır.',
-    reflections: [
-      'Keçmiş səssiz ola bilər, amma sirləri heç vaxt səslənməkdən dayanmır.',
-      'Cavabsız qalan hər sual arxasında bir kölgə buraxır.',
-      'Bəzən həqiqət ən kiçik təfərrüatlarda gizlənir.',
-      'İnsanlar eyni hekayənin fərqli versiyalarını xatırlayırlar.',
-    ],
   },
   'book-veronika': {
     ratingDisplay: '★★★½☆ (3.5/5)',
     synopsisLabel: 'Kitab haqqında',
     synopsis:
       'Hadisələri Sloveniyada cərəyan edən roman Veronikanın həyatını dəyişən bir dövrdə çox fərqli təcrübə və baxış bucaqlarına malik insanlarla qarşılaşmasından bəhs edir. Paulo Koelyo bu qarşılaşmalar vasitəsilə həyatın mənasını, fərdiliyi, azadlığı, ictimai gözləntiləri, psixoloji sağlamlığı və öz varlığını qiymətləndirməyin önəmini araşdırır.',
-    reflections: [
-      'Normallıq hər zaman xoşbəxtliklə eyni şey deyil.',
-      'Azadlıq bizə qoyulan gözləntiləri sorğuladığımız zaman başlayır.',
-      'Fərqli bir baxış bucağı bütün bir həyatın mənasını dəyişə bilər.',
-      'Bəlkə də tam yaşamaq özünə fərqli olmağa icazə verməkdir.',
-    ],
   },
   'book-humans': {
     ratingDisplay: '★★★½☆ (3.5/5)',
     synopsisLabel: 'Kitab haqqında',
     synopsis:
       'Sirli bir yadplanetli Yerə gəlir və Kembric riyaziyyatçısı Endryu Martinin şəxsiyyətini mənimsəyir. Əvvəlcə insanlardan heyrətlənməyən və onları anlamaqda çətinlik çəkən qonaq insan davranışlarını, münasibətləri, duyğuları və gündəlik adətləri dərk etməyə çalışır. Amma adi insan həyatını yaşadıqca onun baxış bucağı tədricən dəyişir.\n\nYumor, elmi fantastika və dərin müşahidələr vasitəsilə roman sevgi, ailə, aidiyyət hissi, insan təbiəti və qüsursuz olmadan insan olmağın gözlənilməz gözəlliyini araşdırır.',
-    reflections: [
-      'Bəzən kənardan baxan biri vərdişlərin bizə unutdurduğu detalları görə bilir.',
-      'Ən kiçik adi anlar həyatı qeyri-adi edən şeyləri üzə çıxara bilər.',
-      'İnsanları anlamaq ilk təəssüratların arxasına baxdığımız zaman başlayır.',
-      'İnsan olmaq qarışıq, qüsurlu və gözlənilməz dərəcədə gözəldir.',
-    ],
   },
 };
 

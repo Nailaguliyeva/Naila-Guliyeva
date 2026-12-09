@@ -3,6 +3,7 @@ import type { JournalChapterId } from '../../data/journalData';
 import { journalAudio } from '../../audio/journalAudio';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { AZ_WINDOW_SCENES } from '../../i18n/azData';
+import { useUniverse } from './universe/UniverseContext';
 
 export type WindowWeatherScene =
   | 'night-stars'
@@ -91,8 +92,11 @@ export const StoryWindow: React.FC<StoryWindowProps> = ({
   isClosingEnding = false,
 }) => {
   const { isAz } = useLanguage();
+  const { alternateUniverseActive } = useUniverse();
   const [captionOpen, setCaptionOpen] = useState(false);
-  const scene = resolveWindowScene(chapterId, inBookshelfSubtab, isClosingEnding);
+  const scene = alternateUniverseActive
+    ? 'night-stars'
+    : resolveWindowScene(chapterId, inBookshelfSubtab, isClosingEnding);
   const meta = SCENE_META[scene];
   const displayTitle = isAz ? AZ_WINDOW_SCENES[scene].title : meta.title;
   const displayCaption = isAz ? AZ_WINDOW_SCENES[scene].caption : meta.caption;
@@ -181,7 +185,7 @@ export const StoryWindow: React.FC<StoryWindowProps> = ({
           ))}
         </div>
 
-        {/* Realistic Wooden Window Mullions + Specular Glass Reflection */}
+        {/* Realistic Wooden Window Mullions + Cursor-Shifting Specular Glass Reflection */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-y-0 left-1/2 w-[2.5px] -translate-x-1/2 bg-[#8b5d47]"
@@ -192,7 +196,10 @@ export const StoryWindow: React.FC<StoryWindowProps> = ({
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/25 via-transparent to-black/10"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/30 via-transparent to-black/10 transition-transform duration-150"
+          style={{
+            transform: 'translate3d(calc(var(--universe-mx, 0) * 10px), calc(var(--universe-my, 0) * 6px), 0)',
+          }}
         />
       </button>
 

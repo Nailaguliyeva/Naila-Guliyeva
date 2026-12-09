@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { SECRET_MESSAGE_CONFIG } from '../../../data/journalData';
 import { journalAudio } from '../../../audio/journalAudio';
 import { useLanguage } from '../../../i18n/LanguageContext';
+import { OceanBottleVoyage3D } from '../universe/OceanBottleVoyage3D';
 
 type EnvelopeStage = 'sealed' | 'open' | 'folding' | 'sent';
 
@@ -13,6 +14,7 @@ export const SecretMessagePage: React.FC<SecretMessagePageProps> = ({ onCloseJou
   const { isAz } = useLanguage();
   const [stage, setStage] = useState<EnvelopeStage>('sealed');
   const [nickname, setNickname] = useState('');
+  const [sentNickname, setSentNickname] = useState('');
   const [message, setMessage] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
   const [sending, setSending] = useState(false);
@@ -67,6 +69,7 @@ export const SecretMessagePage: React.FC<SecretMessagePageProps> = ({ onCloseJou
       }
 
       journalAudio.playSparkle(3);
+      setSentNickname(nickname.trim());
       setStage('folding');
       window.setTimeout(() => {
         setStage('sent');
@@ -258,6 +261,10 @@ export const SecretMessagePage: React.FC<SecretMessagePageProps> = ({ onCloseJou
               ? '“Kiçik mesajın yoldadır! Jurnalımın səhifələrində düşüncələrindən bir parça buraxdığın üçün təşəkkür edirəm.”'
               : '“Your little message is on its way! Thank you for leaving a piece of your thoughts in my journal.”'}
           </p>
+
+          {/* Experience 16: Real Formspree response.ok-confirmed 3D bottle sailing across the ocean */}
+          <OceanBottleVoyage3D nickname={sentNickname || undefined} />
+
           <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
             <button
               type="button"
