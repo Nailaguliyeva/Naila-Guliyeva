@@ -99,18 +99,31 @@ export async function fetchTrackLyrics(
   let records = memoryCache.get(cacheKey);
 
   if (!records) {
-    const params = new URLSearchParams({
-      artist_name: artist,
-      track_name: title,
-    });
-    const res = await fetch(`https://lrclib.net/api/search?${params.toString()}`, {
-      signal,
-    });
-    if (!res.ok) {
-      throw new Error(`Lyrics lookup failed (${res.status})`);
+    const queryLrcLib = async (qArtist: string, qTitle: string) => {
+      const params = new URLSearchParams({
+        artist_name: qArtist,
+        track_name: qTitle,
+      });
+      const res = await fetch(`https://lrclib.net/api/search?${params.toString()}`, {
+        signal,
+      });
+      if (!res.ok) {
+        throw new Error(`Lyrics lookup failed (${res.status})`);
+      }
+      const json = (await res.json()) as LrcLibRecord[];
+      return Array.isArray(json) ? json : [];
+    };
+
+    records = await queryLrcLib(artist, title);
+
+    if (records.length === 0) {
+      const strippedTitle = title.replace(/\s*\([^)]*\)\s*/g, ' ').trim();
+      const primaryArtist = artist.split(/[,&]/)[0]?.trim() || artist;
+      if (strippedTitle !== title || primaryArtist !== artist) {
+        records = await queryLrcLib(primaryArtist, strippedTitle || title);
+      }
     }
-    const json = (await res.json()) as LrcLibRecord[];
-    records = Array.isArray(json) ? json : [];
+
     memoryCache.set(cacheKey, records);
   }
 

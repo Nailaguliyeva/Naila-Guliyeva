@@ -1,6 +1,8 @@
 type SoundListener = (muted: boolean) => void;
+type VolumeListener = (volume: number) => void;
 
 const SOUND_PREF_KEY = 'naila_journal_sound_enabled';
+const VOLUME_PREF_KEY = 'naila_journal_sound_volume';
 
 function loadInitialMutedState(): boolean {
   if (typeof window === 'undefined') return true;
@@ -13,13 +15,27 @@ function loadInitialMutedState(): boolean {
   }
 }
 
+function loadInitialVolumeState(): number {
+  if (typeof window === 'undefined') return 0.7;
+  try {
+    const raw = window.localStorage.getItem(VOLUME_PREF_KEY);
+    const parsed = raw ? Number(raw) : NaN;
+    if (Number.isFinite(parsed) && parsed >= 0 && parsed <= 1) return parsed;
+    return 0.7;
+  } catch {
+    return 0.7;
+  }
+}
+
 class JournalAudioController {
   private ctx: AudioContext | null = null;
   private muted: boolean = loadInitialMutedState();
+  private volume: number = loadInitialVolumeState();
   private oceanActive = false;
   private oceanNode: AudioNode | null = null;
   private oceanGain: GainNode | null = null;
   private listeners = new Set<SoundListener>();
+  private volumeListeners = new Set<VolumeListener>();
 
   private getContext(): AudioContext | null {
     if (typeof window === 'undefined') return null;
@@ -45,8 +61,39 @@ class JournalAudioController {
     };
   }
 
+  subscribeVolume(fn: VolumeListener): () => void {
+    this.volumeListeners.add(fn);
+    fn(this.volume);
+    return () => {
+      this.volumeListeners.delete(fn);
+    };
+  }
+
   isMuted(): boolean {
     return this.muted;
+  }
+
+  getVolume(): number {
+    return this.volume;
+  }
+
+  setVolume(nextVol: number): number {
+    const clamped = Math.max(0, Math.min(1, nextVol));
+    this.volume = clamped;
+    try {
+      window.localStorage.setItem(VOLUME_PREF_KEY, String(clamped));
+    } catch {
+      // Ignore storage errors
+    }
+    if (this.ctx && this.oceanGain && this.oceanActive && !this.muted) {
+      try {
+        this.oceanGain.gain.setTargetAtTime(Math.max(0.0001, 0.07 * clamped), this.ctx.currentTime, 0.08);
+      } catch {
+        // Ignore ramp error
+      }
+    }
+    this.volumeListeners.forEach((fn) => fn(this.volume));
+    return this.volume;
   }
 
   toggleMute(): boolean {
@@ -102,7 +149,7 @@ class JournalAudioController {
 
     const master = ctx.createGain();
     master.gain.setValueAtTime(0.001, ctx.currentTime);
-    master.gain.exponentialRampToValueAtTime(0.07, ctx.currentTime + 1.2);
+    master.gain.exponentialRampToValueAtTime(Math.max(0.0001, 0.07 * this.volume), ctx.currentTime + 1.2);
 
     noise.connect(filter);
     filter.connect(master);

@@ -510,8 +510,8 @@ export const HobbiesPage: React.FC<HobbiesPageProps> = ({
               </h3>
               <p className="text-xs text-[var(--ink-soft)]">
                 {isAz
-                  ? 'Beyza Alkoç, Maral Atmaca, Franz Kafka, Dilara Keskin və Paulo Koelyo — qiymətimi və qeydlərimi oxumaq üçün 3D rəfdə istənilən kitaba kliklə.'
-                  : 'Beyza Alkoç, Maral Atmaca, Franz Kafka, Dilara Keskin & Paulo Coelho — click any book on the 3D shelf to read my rating and notes.'}
+                  ? 'Beyza Alkoç, Maral Atmaca, Franz Kafka, Dilara Keskin, Paulo Koelyo və Matt Haig — qiymətimi və qeydlərimi oxumaq üçün 3D rəfdə istənilən kitaba kliklə.'
+                  : 'Beyza Alkoç, Maral Atmaca, Franz Kafka, Dilara Keskin, Paulo Coelho & Matt Haig — click any book on the 3D shelf to read my rating and notes.'}
               </p>
             </div>
             <div className="flex items-center gap-3">
@@ -724,7 +724,7 @@ export const HobbiesPage: React.FC<HobbiesPageProps> = ({
             <div className="paper-lined flex flex-col justify-between border border-[#dfb8c8] p-5 shadow-sm lg:col-span-6">
               <div>
                 <div className="mb-3 font-mono-num text-xs font-semibold uppercase text-[var(--rose-accent)]">
-                  {isAz ? 'Mahnı Siyahısı (7 Mahnı)' : 'Playlist Ledger (7 Songs)'}
+                  {isAz ? 'Mahnı Siyahısı (7 Mahnı)' : 'My Music Corner (7 Songs)'}
                 </div>
                 <ul className="space-y-1.5">
                   {MUSIC_PLAYLIST.map((song, idx) => {

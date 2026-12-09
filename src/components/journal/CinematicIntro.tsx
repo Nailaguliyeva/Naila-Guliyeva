@@ -1,7 +1,7 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { Volume2, VolumeX, ArrowRight, Globe } from 'lucide-react';
-import { SCENE_ASSETS } from '../../data/journalData';
+import { INTRO_SOUNDTRACK, SCENE_ASSETS } from '../../data/journalData';
 import { journalAudio } from '../../audio/journalAudio';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { SignatureButterfly } from './SignatureButterfly';
@@ -38,6 +38,7 @@ export const CinematicIntro: React.FC<CinematicIntroProps> = ({
   const [scene, setScene] = useState<IntroScene>('stars');
   const [typedText, setTypedText] = useState('');
   const [audioStarted, setAudioStarted] = useState(false);
+  const [volume, setVolume] = useState(() => journalAudio.getVolume());
 
   const welcomeTypedText = isAz ? WELCOME_TYPED_TEXT_AZ : WELCOME_TYPED_TEXT_EN;
   const welcomeRef = useRef(welcomeTypedText);
@@ -45,6 +46,16 @@ export const CinematicIntro: React.FC<CinematicIntroProps> = ({
 
   const sceneRef = useRef<IntroScene>(scene);
   sceneRef.current = scene;
+
+  const isMutedRef = useRef(isMuted);
+  isMutedRef.current = isMuted;
+
+  const volumeRef = useRef(volume);
+  volumeRef.current = volume;
+
+  const userInteractedRef = useRef(false);
+  const introPlayingRef = useRef(false);
+  const introYtRef = useRef<HTMLIFrameElement | null>(null);
 
   const stageRef = useRef<HTMLDivElement | null>(null);
   const nightLayerRef = useRef<HTMLDivElement | null>(null);
@@ -57,6 +68,132 @@ export const CinematicIntro: React.FC<CinematicIntroProps> = ({
   const overlayCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const pointerTargetRef = useRef({ x: 0, y: 0 });
   const timersRef = useRef<number[]>([]);
+
+  const introYtSrc = useMemo(() => {
+    if (typeof window === 'undefined') return INTRO_SOUNDTRACK.embedUrl;
+    const sep = INTRO_SOUNDTRACK.embedUrl.includes('?') ? '&' : '?';
+    return `${INTRO_SOUNDTRACK.embedUrl}${sep}origin=${encodeURIComponent(window.location.origin)}`;
+  }, []);
+
+  const sendIntroYtCommand = useCallback((func: string, args: unknown[] = []) => {
+    if (!introYtRef.current?.contentWindow) return;
+    introYtRef.current.contentWindow.postMessage(
+      JSON.stringify({ event: 'command', func, args }),
+      '*'
+    );
+  }, []);
+
+  const syncIntroTrackAudio = useCallback(
+    (forcePlay = false) => {
+      const volPct = Math.round(volumeRef.current * 100);
+      sendIntroYtCommand('setVolume', [volPct]);
+
+      if (isMutedRef.current || !userInteractedRef.current) {
+        introPlayingRef.current = false;
+        sendIntroYtCommand('pauseVideo', []);
+        sendIntroYtCommand('mute', []);
+        return;
+      }
+
+      sendIntroYtCommand('unMute', []);
+      if (forcePlay || !introPlayingRef.current) {
+        sendIntroYtCommand('playVideo', []);
+      }
+    },
+    [sendIntroYtCommand]
+  );
+
+  const registerIntroYtHandshake = useCallback(() => {
+    if (!introYtRef.current?.contentWindow) return;
+    introYtRef.current.contentWindow.postMessage(
+      JSON.stringify({ event: 'listening', id: 2, channel: 'widget' }),
+      '*'
+    );
+    sendIntroYtCommand('addEventListener', ['onStateChange']);
+    sendIntroYtCommand('addEventListener', ['onReady']);
+    syncIntroTrackAudio(!isMutedRef.current && userInteractedRef.current);
+  }, [sendIntroYtCommand, syncIntroTrackAudio]);
+
+  useEffect(() => {
+    return journalAudio.subscribeVolume((nextVol) => {
+      volumeRef.current = nextVol;
+      setVolume(nextVol);
+      sendIntroYtCommand('setVolume', [Math.round(nextVol * 100)]);
+    });
+  }, [sendIntroYtCommand]);
+
+  useEffect(() => {
+    const handleYtMessage = (event: MessageEvent) => {
+      if (
+        event.origin !== 'https://www.youtube-nocookie.com' &&
+        event.origin !== 'https://www.youtube.com'
+      ) {
+        return;
+      }
+      let payload: {
+        event?: string;
+        info?: {
+          playerState?: number;
+        };
+      };
+      try {
+        payload = typeof event.data === 'string' ? JSON.parse(event.data) : event.data;
+      } catch {
+        return;
+      }
+      if (!payload || typeof payload !== 'object') return;
+
+      if (typeof payload.info?.playerState === 'number') {
+        introPlayingRef.current = payload.info.playerState === 1;
+      }
+
+      if (payload.event === 'onReady' || payload.event === 'initialDelivery') {
+        syncIntroTrackAudio(!isMutedRef.current && userInteractedRef.current);
+      }
+    };
+
+    window.addEventListener('message', handleYtMessage);
+    const t1 = window.setTimeout(registerIntroYtHandshake, 650);
+    const t2 = window.setTimeout(registerIntroYtHandshake, 1500);
+    return () => {
+      window.removeEventListener('message', handleYtMessage);
+      window.clearTimeout(t1);
+      window.clearTimeout(t2);
+    };
+  }, [registerIntroYtHandshake, syncIntroTrackAudio]);
+
+  // Respect browser autoplay restrictions: if returning visitor has sound enabled,
+  // begin intro audio smoothly on their first interaction anywhere in the stage.
+  useEffect(() => {
+    const unlockOnGesture = () => {
+      userInteractedRef.current = true;
+      if (!isMutedRef.current) {
+        setAudioStarted(true);
+        if (sceneRef.current === 'stars' || sceneRef.current === 'waking') {
+          journalAudio.startOceanAmbience();
+        }
+        registerIntroYtHandshake();
+        syncIntroTrackAudio(true);
+      }
+    };
+
+    window.addEventListener('pointerdown', unlockOnGesture, { once: true, passive: true });
+    window.addEventListener('keydown', unlockOnGesture, { once: true, passive: true });
+    return () => {
+      window.removeEventListener('pointerdown', unlockOnGesture);
+      window.removeEventListener('keydown', unlockOnGesture);
+    };
+  }, [registerIntroYtHandshake, syncIntroTrackAudio]);
+
+  useEffect(() => {
+    if (isMuted) {
+      setAudioStarted(false);
+      syncIntroTrackAudio(false);
+    } else if (userInteractedRef.current) {
+      setAudioStarted(true);
+      syncIntroTrackAudio(true);
+    }
+  }, [isMuted, syncIntroTrackAudio]);
 
   const clearScheduledTimers = useCallback(() => {
     timersRef.current.forEach((id) => window.clearTimeout(id));
@@ -130,8 +267,9 @@ export const CinematicIntro: React.FC<CinematicIntroProps> = ({
     return () => {
       clearScheduledTimers();
       journalAudio.stopOceanAmbience();
+      sendIntroYtCommand('pauseVideo', []);
     };
-  }, [onComplete, clearScheduledTimers, scheduleFromScene]);
+  }, [onComplete, clearScheduledTimers, scheduleFromScene, sendIntroYtCommand]);
 
   // Smooth GSAP choreography across all continuously mounted scene layers
   useEffect(() => {
@@ -643,22 +781,56 @@ export const CinematicIntro: React.FC<CinematicIntroProps> = ({
   }, []);
 
   const handleSoundButton = () => {
+    userInteractedRef.current = true;
     const nextMuted = !isMuted;
+    isMutedRef.current = nextMuted;
+
+    if (!nextMuted && volumeRef.current <= 0) {
+      volumeRef.current = 0.5;
+      journalAudio.setVolume(0.5);
+    }
+
     onToggleMute();
-    if (!nextMuted && (scene === 'stars' || scene === 'waking')) {
+
+    if (!nextMuted) {
       setAudioStarted(true);
-      journalAudio.startOceanAmbience();
-    } else if (nextMuted) {
+      if (scene === 'stars' || scene === 'waking') {
+        journalAudio.startOceanAmbience();
+      }
+      registerIntroYtHandshake();
+      syncIntroTrackAudio(true);
+      window.setTimeout(() => {
+        if (!isMutedRef.current && userInteractedRef.current) {
+          syncIntroTrackAudio(true);
+        }
+      }, 450);
+    } else {
       setAudioStarted(false);
+      syncIntroTrackAudio(false);
+    }
+  };
+
+  const handleVolumeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    userInteractedRef.current = true;
+    const nextVol = Number(e.target.value) / 100;
+    volumeRef.current = nextVol;
+    journalAudio.setVolume(nextVol);
+    sendIntroYtCommand('setVolume', [Math.round(nextVol * 100)]);
+    if (!isMutedRef.current && nextVol > 0) {
+      setAudioStarted(true);
+      syncIntroTrackAudio(!introPlayingRef.current);
     }
   };
 
   const handleSkip = () => {
     clearScheduledTimers();
     journalAudio.stopOceanAmbience();
+    sendIntroYtCommand('pauseVideo', []);
     journalAudio.playPageTurn();
     onComplete();
   };
+
+  const volumePct = Math.round(volume * 100);
 
   const sceneLabels = isAz
     ? ['Ulduzlar', 'Səhər', 'Gerçək', 'Giriş']
@@ -835,9 +1007,23 @@ export const CinematicIntro: React.FC<CinematicIntroProps> = ({
         }}
       />
 
+      {/* Hidden Intro Soundtrack YouTube Embed (Starts only on visitor gesture when unmuted) */}
+      {introYtSrc && (
+        <iframe
+          ref={introYtRef}
+          src={introYtSrc}
+          title={`${INTRO_SOUNDTRACK.artist} — ${INTRO_SOUNDTRACK.shortTitle}`}
+          onLoad={registerIntroYtHandshake}
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          tabIndex={-1}
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-10 left-0 h-px w-px border-0 opacity-0"
+        />
+      )}
+
       {/* Top Controls Bar */}
-      <div className="absolute top-5 right-5 left-5 z-30 flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
+      <div className="absolute top-5 right-5 left-5 z-30 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={handleSoundButton}
@@ -862,6 +1048,28 @@ export const CinematicIntro: React.FC<CinematicIntroProps> = ({
                     : 'Sound: On'}
             </span>
           </button>
+
+          <div
+            className="inline-flex min-h-[40px] items-center gap-2 rounded-full border border-white/20 bg-black/40 px-3 py-2 text-xs text-white/95 backdrop-blur-md"
+            title={`${INTRO_SOUNDTRACK.artist} — ${INTRO_SOUNDTRACK.shortTitle}`}
+          >
+            <label htmlFor="intro-volume-slider" className="sr-only">
+              {isAz ? 'Giriş səsinin ucalığı' : 'Intro sound volume'}
+            </label>
+            <input
+              id="intro-volume-slider"
+              type="range"
+              min={0}
+              max={100}
+              value={volumePct}
+              onChange={handleVolumeChange}
+              aria-label={isAz ? 'Giriş səsinin ucalığı' : 'Intro sound volume'}
+              className="h-1.5 w-16 cursor-pointer accent-amber-200 sm:w-20"
+            />
+            <span className="font-mono-num w-8 text-right text-[11px] text-white/80">
+              {volumePct}%
+            </span>
+          </div>
 
           <button
             type="button"

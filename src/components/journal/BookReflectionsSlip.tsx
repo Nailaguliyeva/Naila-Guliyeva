@@ -37,12 +37,12 @@ export const BookReflectionsSlip: React.FC<BookReflectionsSlipProps> = ({
 
   return (
     <div className="space-y-2.5 border-t border-dashed border-[#d9b3c3] pt-3">
-      {/* Section Heading & Clear Attribution */}
+      {/* Section Heading & Clear Non-Quote Attribution */}
       <div className="flex flex-wrap items-center justify-between gap-1.5">
         <div className="flex items-center gap-1.5">
           <Sparkles className="h-3.5 w-3.5 text-[var(--rose-accent)]" aria-hidden="true" />
           <h5 className="font-display text-lg font-semibold text-[var(--ink-plum)]">
-            {isAz ? 'Kiçik Sözlər, Dərin İzlər' : 'Little Words, Lasting Impressions'}
+            {isAz ? 'Hekayədən ilhamlanan düşüncələr' : 'Reflections inspired by the story'}
           </h5>
         </div>
         <span className="font-mono-num text-[10px] text-[var(--ink-soft)]">
@@ -52,8 +52,8 @@ export const BookReflectionsSlip: React.FC<BookReflectionsSlipProps> = ({
 
       <p className="font-mono-num text-[10px] leading-snug text-[var(--ink-soft)]">
         {isAz
-          ? 'Kitabdan ilhamlanan orijinal düşüncələr (müəllif sitatı deyil)'
-          : 'Original reflections inspired by the book (not author quotes)'}
+          ? 'Hekayənin mövzularından ilhamlanan orijinal düşüncələr — müəllifdən və ya kitabdan sitat deyil'
+          : 'Original personal reflections inspired by the story — not quotes or passages from the book'}
       </p>
 
       {/* Vintage Paper Slip with Decorative Bookmark Ribbon, Washi Tape, Flower & Stars */}

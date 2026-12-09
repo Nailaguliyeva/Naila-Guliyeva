@@ -356,6 +356,18 @@ export const AZ_BOOKS: Record<
       'Bəlkə də tam yaşamaq özünə fərqli olmağa icazə verməkdir.',
     ],
   },
+  'book-humans': {
+    ratingDisplay: '★★★½☆ (3.5/5)',
+    synopsisLabel: 'Kitab haqqında',
+    synopsis:
+      'Sirli bir yadplanetli Yerə gəlir və Kembric riyaziyyatçısı Endryu Martinin şəxsiyyətini mənimsəyir. Əvvəlcə insanlardan heyrətlənməyən və onları anlamaqda çətinlik çəkən qonaq insan davranışlarını, münasibətləri, duyğuları və gündəlik adətləri dərk etməyə çalışır. Amma adi insan həyatını yaşadıqca onun baxış bucağı tədricən dəyişir.\n\nYumor, elmi fantastika və dərin müşahidələr vasitəsilə roman sevgi, ailə, aidiyyət hissi, insan təbiəti və qüsursuz olmadan insan olmağın gözlənilməz gözəlliyini araşdırır.',
+    reflections: [
+      'Bəzən kənardan baxan biri vərdişlərin bizə unutdurduğu detalları görə bilir.',
+      'Ən kiçik adi anlar həyatı qeyri-adi edən şeyləri üzə çıxara bilər.',
+      'İnsanları anlamaq ilk təəssüratların arxasına baxdığımız zaman başlayır.',
+      'İnsan olmaq qarışıq, qüsurlu və gözlənilməz dərəcədə gözəldir.',
+    ],
+  },
 };
 
 export const AZ_WHEEL_THEMES: Record<

@@ -759,7 +759,7 @@ export const Bookshelf3D: React.FC = () => {
               <div className="font-mono-num text-[10px] font-semibold uppercase tracking-wider text-[var(--rose-accent)]">
                 {isAz && selectedBookAz ? selectedBookAz.synopsisLabel : selectedBook.synopsisLabel}
               </div>
-              <p className="mt-1 text-xs leading-relaxed text-[var(--ink-plum)]">
+              <p className="mt-1 whitespace-pre-line text-xs leading-relaxed text-[var(--ink-plum)]">
                 {isAz && selectedBookAz ? selectedBookAz.synopsis : selectedBook.synopsis}
               </p>
             </div>
